@@ -2,7 +2,7 @@
 
 ## 1. Base
 - [x] 1.1 Especificación, instrucciones para agentes y bitácora
-- [ ] 1.2 Contrato OpenAPI y diccionario de errores
+- [x] 1.2 Contrato OpenAPI y diccionario de errores
 - [ ] 1.3 Módulos Gradle, buses de command y query, reglas ArchUnit
 - [ ] 1.4 Dominio: orden, transferencias, máquina de estados y asientos
 - [ ] 1.5 Migraciones del modelo completo

@@ -1,0 +1,267 @@
+openapi: 3.0.3
+info:
+  title: Pay-in Orchestrator API
+  version: 1.0.0
+  description: |
+    Creación y consulta de órdenes de cobro en stablecoins.
+
+    - Los montos son texto en unidades mínimas del activo. `"1000000"` es 1 USDC en Ethereum (6 decimales).
+    - Los decimales dependen del activo **y de la red**: USDC usa 7 en Stellar.
+    - Toda respuesta usa el sobre `code`, `message` y `data`.
+
+    ## Diccionario de códigos
+    | code | HTTP | Significado |
+    |---|---|---|
+    | 000 | 200, 201 | Successful operation |
+    | 100 | 400 | Campos inválidos; `data.errors` los detalla |
+    | 101 | 400 | JSON ilegible o con un tipo de dato incorrecto |
+    | 102 | 400 | Falta `Idempotency-Key` o su formato es inválido |
+    | 104 | 405 | Método no permitido |
+    | 105 | 415 | Tipo de contenido no soportado |
+    | 200 | 401 | `X-Api-Key` ausente o inválida |
+    | 300 | 404 | La orden no existe |
+    | 301 | 404 | El recurso no existe |
+    | 400 | 409 | El identificador de orden del comercio ya fue usado |
+    | 401 | 422 | `Idempotency-Key` ya usada con otro contenido |
+    | 402 | 409 | Otra operación modificó la orden; se puede reintentar |
+    | 403 | 409 | Transición de estado no permitida |
+    | 410 | 422 | El activo no está disponible en esa red |
+    | 900 | 500 | Error interno |
+servers:
+  - url: http://localhost:8080
+security:
+  - ApiKey: []
+tags:
+  - name: Pay-ins
+paths:
+  /v1/payins:
+    post:
+      tags: [Pay-ins]
+      operationId: createPayin
+      summary: Crea una orden de pay-in
+      description: |
+        Repetir la petición con la misma `Idempotency-Key` y el mismo contenido devuelve la orden original con 200.
+        Si custodia no está disponible, la orden se devuelve en `CREATED` y sin dirección; repetir la petición completa la asignación.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePayinRequest' }
+      responses:
+        '201':
+          description: Orden creada
+          headers:
+            Location: { schema: { type: string }, description: Ruta de la orden }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PayinResponse' }
+        '200':
+          description: Petición repetida; se devuelve la orden original
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PayinResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /v1/payins/{payin_id}:
+    get:
+      tags: [Pay-ins]
+      operationId: getPayin
+      summary: Consulta una orden con sus transacciones y su historial
+      parameters:
+        - name: payin_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Orden encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PayinDetailResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+      description: Clave que identifica al comercio.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Identifica la operación dentro del comercio. Un UUID es una buena elección.
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{8,128}$' }
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Se devuelve en la respuesta. Si falta o no es válido, se genera uno.
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{8,64}$' }
+  responses:
+    BadRequest:
+      description: Petición inválida
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            code: '100'
+            message: Invalid request fields
+            data:
+              errors:
+                - { field: payer.email, message: must be a well-formed email address }
+    Unauthorized:
+      description: Comercio no identificado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: '200', message: Missing or invalid API key, data: null }
+    NotFound:
+      description: La orden no existe o pertenece a otro comercio
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: '300', message: Pay-in not found, data: null }
+    Conflict:
+      description: Conflicto con una orden existente
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: '400', message: Merchant order id already used, data: null }
+    Unprocessable:
+      description: Petición bien formada que no se puede cumplir
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: '410', message: Asset USDT is not available on network STELLAR, data: null }
+    InternalError:
+      description: Error interno
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: '900', message: Unexpected error, data: null }
+  schemas:
+    CreatePayinRequest:
+      type: object
+      required: [merchant_order_id, expected_amount, asset, network, country, webhook_url, payer]
+      properties:
+        merchant_order_id: { type: string, maxLength: 64, pattern: '^[A-Za-z0-9._:-]+$', example: ORDER-1001 }
+        expected_amount: { type: string, pattern: '^[1-9][0-9]{0,77}$', example: '1000000' }
+        asset: { type: string, pattern: '^[A-Z0-9]{2,12}$', example: USDC }
+        network: { type: string, pattern: '^[A-Z0-9_]{2,20}$', example: ETHEREUM }
+        country: { type: string, description: ISO 3166-1 alfa-2, example: CO }
+        webhook_url: { type: string, format: uri, maxLength: 2048, description: Debe usar HTTPS, example: 'https://merchant.example/webhooks/payins' }
+        payer: { $ref: '#/components/schemas/Payer' }
+        description: { type: string, maxLength: 255 }
+        expires_in_minutes: { type: integer, minimum: 1, maximum: 10080, default: 60 }
+        metadata:
+          type: object
+          maxProperties: 20
+          description: Claves de hasta 40 caracteres y valores de hasta 255.
+          additionalProperties: { type: string, maxLength: 255 }
+    Payer:
+      type: object
+      required: [document_type, document_number, full_name, email]
+      properties:
+        document_type: { type: string, pattern: '^[A-Z]{2,10}$', example: CC }
+        document_number: { type: string, pattern: '^[A-Za-z0-9-]{3,30}$', example: '1000000001' }
+        full_name: { type: string, maxLength: 150, example: Ada Prueba }
+        email: { type: string, format: email, maxLength: 254, example: ada@example.com }
+        wallet_address: { type: string, description: Dirección de origen declarada, example: '0x1111111111111111111111111111111111111111' }
+    PayinStatus:
+      type: string
+      enum: [CREATED, AWAITING_PAYMENT, DETECTED, CONFIRMED, SETTLED, EXPIRED, ON_HOLD, FAILED]
+    Payin:
+      type: object
+      required: [payin_id, merchant_order_id, status, network, asset, expected_amount, decimals, required_confirmations, created_at, expires_at]
+      properties:
+        payin_id: { type: string, format: uuid }
+        merchant_order_id: { type: string }
+        status: { $ref: '#/components/schemas/PayinStatus' }
+        status_reason: { type: string, nullable: true, description: Motivo de ON_HOLD o FAILED, example: UNDERPAID }
+        deposit_address: { type: string, nullable: true, description: Nula mientras la orden está en CREATED }
+        network: { type: string }
+        asset: { type: string }
+        expected_amount: { type: string }
+        decimals: { type: integer }
+        required_confirmations: { type: integer }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+    PayinDetail:
+      allOf:
+        - $ref: '#/components/schemas/Payin'
+        - type: object
+          required: [transactions, status_history]
+          properties:
+            country: { type: string }
+            description: { type: string, nullable: true }
+            metadata: { type: object, additionalProperties: { type: string } }
+            transactions:
+              type: array
+              items: { $ref: '#/components/schemas/OnchainTransaction' }
+            status_history:
+              type: array
+              items: { $ref: '#/components/schemas/StatusChange' }
+    OnchainTransaction:
+      type: object
+      properties:
+        tx_hash: { type: string }
+        log_index: { type: integer }
+        from_address: { type: string }
+        to_address: { type: string }
+        amount: { type: string }
+        block_number: { type: integer, format: int64 }
+        confirmations: { type: integer }
+        status: { type: string, enum: [OBSERVED, REORGED] }
+        allocated: { type: boolean, description: Indica si es el pago de la orden }
+        last_event_at: { type: string, format: date-time }
+    StatusChange:
+      type: object
+      properties:
+        from: { type: string, nullable: true }
+        to: { $ref: '#/components/schemas/PayinStatus' }
+        reason: { type: string, nullable: true }
+        tx_hash: { type: string, nullable: true }
+        occurred_at: { type: string, format: date-time }
+    PayinResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: string, example: '000' }
+        message: { type: string, example: Successful operation }
+        data: { $ref: '#/components/schemas/Payin' }
+    PayinDetailResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: string, example: '000' }
+        message: { type: string, example: Successful operation }
+        data: { $ref: '#/components/schemas/PayinDetail' }
+    ErrorResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        data:
+          type: object
+          nullable: true
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
