@@ -1,0 +1,22 @@
+# Documentos del proceso de selección
+*.pdf
+info.txt
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Gradle / Java
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+bin/
+.claude/settings.local.json

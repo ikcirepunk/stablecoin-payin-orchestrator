@@ -1,0 +1,34 @@
+# Instrucciones persistentes para agentes de IA
+
+Microservicio de orquestación de pay-ins en stablecoins. Java 21, Spring Boot 4, PostgreSQL.
+
+## Antes de tocar código
+1. Lee la especificación en `openspec/changes/add-payin-orchestration/`. Si el comportamiento pedido no está ahí, actualiza primero la especificación.
+2. Consulta la documentación vigente de cada librería; no asumas APIs de memoria (Spring Boot 4 usa Jackson 3 y starters modulares).
+
+## Arquitectura (la verifican Gradle y ArchUnit)
+- `domain`: Java puro. Sin dependencias en `build.gradle.kts`. Aquí viven agregados, value objects, enums y puertos.
+- `application`: solo depende de `domain`. Casos de uso separados en `command` y `query`. Sin anotaciones de framework.
+- `infrastructure`: Spring, JPA, HTTP y configuración. Los handlers se conectan en `config`, no con `@Component`.
+- Un command cambia estado y devuelve lo mínimo. Una query nunca escribe y devuelve vistas, no agregados.
+- El dominio no conoce HTTP: lanza `DomainException` con un `ErrorCode`; la traducción ocurre en `adapter/in/web`.
+
+## Reglas no negociables
+- Montos: `BigInteger` en unidades mínimas. Prohibido `double` y `float`. En JSON son texto.
+- Nunca sumar montos de distinta red: USDC tiene 6 decimales en Ethereum y 7 en Stellar.
+- Los estados solo cambian con métodos de `PayinOrder`. Sin setters de estado.
+- El ledger solo recibe inserciones. Las correcciones son asientos de reverso.
+- Ninguna llamada externa dentro de una transacción de base de datos.
+- La idempotencia se apoya en restricciones únicas de la base, no en una lectura previa.
+- Logs sin secretos ni datos personales (documento, nombre, correo, API key).
+- Secretos solo por variables de entorno. Nunca en código, pruebas, documentación ni prompts.
+
+## Estilo
+- Código en inglés, documentación en español.
+- Nombres claros antes que comentarios. Un comentario explica el porqué, no el qué.
+- Migraciones Flyway: nunca editar una ya publicada; crear otra.
+
+## Verificación
+- `./gradlew build` debe quedar en verde (requiere Docker para Testcontainers).
+- Cada escenario de la especificación tiene una prueba o figura como pendiente en `tasks.md`.
+- Registrar en `docs/ai-log.md` qué se generó, qué se corrigió y cómo se validó.
