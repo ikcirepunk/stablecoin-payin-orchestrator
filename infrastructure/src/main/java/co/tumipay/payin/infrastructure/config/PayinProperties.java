@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("payin")
 record PayinProperties(Expiration expiration, Retry eventRetry) {
 
-    record Expiration(Duration defaultDuration, Duration maxDuration) {
+    record Expiration(Duration defaultDuration, Duration maxDuration, Duration grace) {
     }
 
     record Retry(Duration initialDelay, Duration maxDelay, int maxAttempts) {

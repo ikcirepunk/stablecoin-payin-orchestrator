@@ -77,6 +77,11 @@ Una orden en AWAITING_PAYMENT MUST pasar a EXPIRED al vencer. Un pago cuya fecha
 - **WHEN** llega una transferencia por el monto exacto
 - **THEN** la orden pasa a ON_HOLD con motivo LATE_PAYMENT
 
+#### Scenario: Pago a tiempo aún en camino
+- **GIVEN** una orden vencida hace menos que el margen configurado
+- **WHEN** llega un pago con fecha anterior al vencimiento
+- **THEN** la orden aún no expiró y el pago se acepta
+
 #### Scenario: Expiración con pago en curso
 - **GIVEN** una orden en DETECTED
 - **WHEN** se cumple su fecha de expiración

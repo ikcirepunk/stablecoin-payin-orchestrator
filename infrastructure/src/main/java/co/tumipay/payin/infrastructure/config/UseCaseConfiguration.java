@@ -7,6 +7,9 @@ import co.tumipay.payin.application.command.createpayin.IdempotencyStore;
 import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox;
 import co.tumipay.payin.application.command.custodyevent.ProcessCustodyEventHandler;
 import co.tumipay.payin.application.command.custodyevent.ReceiveCustodyEventHandler;
+import co.tumipay.payin.application.command.expirepayins.ExpirePayinsHandler;
+import co.tumipay.payin.application.query.getbalance.BalanceReadRepository;
+import co.tumipay.payin.application.query.getbalance.GetBalanceHandler;
 import co.tumipay.payin.application.query.getpayin.GetPayinHandler;
 import co.tumipay.payin.application.query.getpayin.PayinReadRepository;
 import co.tumipay.payin.application.shared.TransactionRunner;
@@ -58,6 +61,17 @@ class UseCaseConfiguration {
             LedgerRepository ledger, TransactionRunner transactions, PayinProperties properties, Clock clock) {
         return new ProcessCustodyEventHandler(
                 inbox, orders, assetNetworks, ledger, transactions, properties.eventRetry().toPolicy(), clock);
+    }
+
+    @Bean
+    ExpirePayinsHandler expirePayinsHandler(
+            PayinOrderRepository orders, TransactionRunner transactions, PayinProperties properties, Clock clock) {
+        return new ExpirePayinsHandler(orders, transactions, properties.expiration().grace(), clock);
+    }
+
+    @Bean
+    GetBalanceHandler getBalanceHandler(BalanceReadRepository balances) {
+        return new GetBalanceHandler(balances);
     }
 
     @Bean

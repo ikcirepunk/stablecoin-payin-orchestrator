@@ -3,7 +3,7 @@ info:
   title: Pay-in Orchestrator API
   version: 1.0.0
   description: |
-    Creación y consulta de órdenes de cobro en stablecoins.
+    Órdenes de cobro en stablecoins, saldo del comercio y recepción de eventos de custodia.
 
     - Los montos son texto en unidades mínimas del activo. `"1000000"` es 1 USDC en Ethereum (6 decimales).
     - Los decimales dependen del activo **y de la red**: USDC usa 7 en Stellar.
@@ -12,7 +12,7 @@ info:
     ## Diccionario de códigos
     | code | HTTP | Significado |
     |---|---|---|
-    | 000 | 200, 201 | Successful operation |
+    | 000 | 200, 201, 202 | Successful operation |
     | 100 | 400 | Campos inválidos; `data.errors` los detalla |
     | 101 | 400 | JSON ilegible o con un tipo de dato incorrecto |
     | 102 | 400 | Falta `Idempotency-Key` o su formato es inválido |
@@ -23,6 +23,7 @@ info:
     | 201 | 401 | Firma del webhook ausente, inválida o vencida |
     | 300 | 404 | La orden no existe |
     | 301 | 404 | El recurso no existe |
+    | 302 | 404 | El activo no existe |
     | 400 | 409 | El identificador de orden del comercio ya fue usado |
     | 401 | 422 | `Idempotency-Key` ya usada con otro contenido |
     | 402 | 409 | Otra operación modificó la orden; se puede reintentar |
@@ -35,6 +36,8 @@ security:
   - ApiKey: []
 tags:
   - name: Pay-ins
+  - name: Balances
+  - name: Custody
 paths:
   /v1/payins:
     post:
@@ -90,6 +93,97 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /v1/balances/{asset}:
+    get:
+      tags: [Balances]
+      operationId: getBalance
+      summary: Consulta el saldo del comercio en un activo
+      description: |
+        El saldo se calcula a partir del ledger. Cada red conserva sus decimales; `total` las suma en la mayor
+        escala, indicada en `decimals`.
+      parameters:
+        - name: asset
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Z0-9]{2,12}$', example: USDC }
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Saldo por red y total
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BalanceResponse' }
+              example:
+                code: '000'
+                message: Successful operation
+                data:
+                  asset: USDC
+                  total: '35000001'
+                  decimals: 7
+                  networks:
+                    - { network: ETHEREUM, balance: '1500000', decimals: 6 }
+                    - { network: POLYGON, balance: '0', decimals: 6 }
+                    - { network: STELLAR, balance: '20000001', decimals: 7 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: El activo no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { code: '302', message: Asset not found, data: null }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /v1/webhooks/custody/{provider}:
+    post:
+      tags: [Custody]
+      operationId: receiveCustodyEvent
+      summary: Recibe un evento on-chain del proveedor de custodia
+      description: |
+        Guarda el evento y responde; el procesamiento ocurre después. Repetir un `event_id` responde 202 con
+        `duplicate: true` y no tiene otro efecto.
+
+        `X-Signature` es `sha256=` seguido del HMAC-SHA256 en hexadecimal de `<X-Timestamp>.<cuerpo exacto>`.
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, example: simulated }
+        - name: X-Timestamp
+          in: header
+          required: true
+          description: Segundos desde epoch. Se rechaza si difiere más de 5 minutos de la hora del servicio.
+          schema: { type: string, pattern: '^[0-9]+$' }
+        - name: X-Signature
+          in: header
+          required: true
+          schema: { type: string, pattern: '^sha256=[0-9a-f]{64}$' }
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustodyEvent' }
+      responses:
+        '202':
+          description: Evento guardado, o ya recibido antes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustodyEventResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Firma ausente, inválida o vencida, o proveedor desconocido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { code: '201', message: Invalid webhook signature, data: null }
+        '413':
+          description: El cuerpo supera 64 KB
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { code: '106', message: Request body is too large, data: null }
         '500': { $ref: '#/components/responses/InternalError' }
 components:
   securitySchemes:
@@ -250,6 +344,56 @@ components:
         code: { type: string, example: '000' }
         message: { type: string, example: Successful operation }
         data: { $ref: '#/components/schemas/PayinDetail' }
+    Balance:
+      type: object
+      required: [asset, total, decimals, networks]
+      properties:
+        asset: { type: string }
+        total: { type: string, description: Suma en unidades mínimas de `decimals` }
+        decimals: { type: integer }
+        networks:
+          type: array
+          items:
+            type: object
+            required: [network, balance, decimals]
+            properties:
+              network: { type: string }
+              balance: { type: string, description: Unidades mínimas en esa red }
+              decimals: { type: integer }
+    BalanceResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: string, example: '000' }
+        message: { type: string, example: Successful operation }
+        data: { $ref: '#/components/schemas/Balance' }
+    CustodyEvent:
+      type: object
+      required: [event_id, event_type, network, tx_hash, log_index, from_address, to_address, asset, amount, block_number, confirmations, occurred_at]
+      properties:
+        event_id: { type: string, maxLength: 128, description: Único por proveedor }
+        event_type: { type: string, enum: [TRANSFER_DETECTED, CONFIRMATIONS_UPDATED, TRANSFER_REORGED] }
+        network: { type: string, example: ETHEREUM }
+        tx_hash: { type: string, pattern: '^(0x)?[0-9a-fA-F]{64}$' }
+        log_index: { type: integer, minimum: 0, description: En Stellar, el índice de la operación }
+        from_address: { type: string }
+        to_address: { type: string }
+        asset: { type: string, description: Código del activo o contrato del token, example: USDC }
+        amount: { type: string, pattern: '^[1-9][0-9]{0,77}$', example: '1000000' }
+        block_number: { type: integer, format: int64, minimum: 0 }
+        confirmations: { type: integer, minimum: 0 }
+        occurred_at: { type: string, format: date-time }
+    CustodyEventResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: string, example: '000' }
+        message: { type: string, example: Successful operation }
+        data:
+          type: object
+          properties:
+            event_id: { type: string }
+            duplicate: { type: boolean }
     ErrorResponse:
       type: object
       required: [code, message, data]

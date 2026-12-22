@@ -39,6 +39,7 @@ payin:
   expiration:
     default-duration: 60m
     max-duration: 7d
+    grace: 2m
   custody:
     providers:
       ETHEREUM: simulated
@@ -56,3 +57,4 @@ payin:
     enabled: true
     concurrency: 4
     poll-interval: 500ms
+    expiration-interval: 30s

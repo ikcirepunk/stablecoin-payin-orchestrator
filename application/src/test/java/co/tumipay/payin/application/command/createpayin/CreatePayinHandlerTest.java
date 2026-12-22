@@ -35,6 +35,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -204,6 +205,11 @@ class CreatePayinHandlerTest {
 
         @Override
         public Optional<PayinOrder> findByDepositAddress(NetworkCode network, BlockchainAddress address) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<PayinId> findOverdue(Instant cutoff, int limit) {
             throw new UnsupportedOperationException();
         }
     }

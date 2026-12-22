@@ -20,9 +20,9 @@
 
 ## 4. Acreditación
 - [x] 4.1 Asiento de acreditación y reverso
-- [ ] 4.2 Expiración programada
+- [x] 4.2 Expiración programada
 - [x] 4.3 Prueba de concurrencia en la acreditación
-- [ ] 4.4 Consulta de saldo por activo
+- [x] 4.4 Consulta de saldo por activo
 
 ## 5. Notificaciones y entrega
 - [ ] 5.1 Outbox con reintentos, backoff y firma

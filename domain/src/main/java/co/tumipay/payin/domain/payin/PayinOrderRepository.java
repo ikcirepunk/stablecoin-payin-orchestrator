@@ -2,6 +2,8 @@ package co.tumipay.payin.domain.payin;
 
 import co.tumipay.payin.domain.asset.BlockchainAddress;
 import co.tumipay.payin.domain.asset.NetworkCode;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface PayinOrderRepository {
@@ -15,4 +17,7 @@ public interface PayinOrderRepository {
     Optional<PayinOrder> findById(PayinId id);
 
     Optional<PayinOrder> findByDepositAddress(NetworkCode network, BlockchainAddress address);
+
+    /** Órdenes que aún esperan un pago y vencieron en {@code cutoff} o antes, de la más antigua a la más reciente. */
+    List<PayinId> findOverdue(Instant cutoff, int limit);
 }

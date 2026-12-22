@@ -18,6 +18,9 @@ import co.tumipay.payin.infrastructure.adapter.out.persistence.entity.StatusHist
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.OptimisticLockException;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
@@ -90,6 +93,19 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
     public Optional<PayinOrder> findByDepositAddress(NetworkCode network, BlockchainAddress address) {
         return orders.findByDepositAddress_NetworkCodeAndDepositAddress_Address(network.value(), address.value())
                 .map(PayinOrderMapper::toDomain);
+    }
+
+    @Override
+    public List<PayinId> findOverdue(Instant cutoff, int limit) {
+        return jdbc.sql("""
+                        SELECT id FROM payin_orders
+                         WHERE status IN ('CREATED', 'AWAITING_PAYMENT') AND expires_at <= :cutoff
+                         ORDER BY expires_at LIMIT :limit
+                        """)
+                .param("cutoff", cutoff.atOffset(ZoneOffset.UTC))
+                .param("limit", limit)
+                .query((row, index) -> new PayinId(row.getObject("id", UUID.class)))
+                .list();
     }
 
     private void appendHistory(PayinOrder order, PayinOrderEntity entity) {
