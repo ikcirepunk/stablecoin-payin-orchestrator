@@ -150,7 +150,7 @@ class PaymentFlowTest extends FlowTest {
         assertThat(detail(order).get("transactions").isEmpty()).isTrue();
 
         reset(spy);
-        jdbc.sql("UPDATE custody_events SET next_attempt_at = now() WHERE provider_event_id = :id")
+        jdbc.sql("UPDATE custody_events SET next_attempt_at = now() - interval '1 minute' WHERE provider_event_id = :id")
                 .param("id", confirmed.id()).update();
         processPending();
         assertStatus(order, "SETTLED", null);

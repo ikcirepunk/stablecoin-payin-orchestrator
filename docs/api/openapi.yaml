@@ -73,6 +73,28 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Unprocessable' }
         '500': { $ref: '#/components/responses/InternalError' }
+      callbacks:
+        statusChanged:
+          '{$request.body#/webhook_url}':
+            post:
+              summary: Aviso al comercio por cada cambio de estado
+              description: |
+                Entrega al menos una vez: `event_id` permite descartar repetidos y `sequence` ordenar los avisos.
+                Cualquier respuesta 2xx confirma la recepción; las demás se reintentan con espera exponencial.
+
+                `X-Signature` se calcula igual que en el webhook de custodia, con el secreto propio del comercio.
+              security: []
+              parameters:
+                - { name: X-Event-Id, in: header, required: true, schema: { type: string, format: uuid } }
+                - { name: X-Timestamp, in: header, required: true, schema: { type: string } }
+                - { name: X-Signature, in: header, required: true, schema: { type: string } }
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema: { $ref: '#/components/schemas/StatusNotification' }
+              responses:
+                '2XX': { description: Recibido }
   /v1/payins/{payin_id}:
     get:
       tags: [Pay-ins]
@@ -394,6 +416,23 @@ components:
           properties:
             event_id: { type: string }
             duplicate: { type: boolean }
+    StatusNotification:
+      type: object
+      required: [event_id, event_type, sequence, payin_id, merchant_order_id, previous_status, status, asset, network, expected_amount, occurred_at]
+      properties:
+        event_id: { type: string, format: uuid }
+        event_type: { type: string, enum: [payin.status_changed] }
+        sequence: { type: integer, description: Creciente dentro de la orden }
+        payin_id: { type: string, format: uuid }
+        merchant_order_id: { type: string }
+        previous_status: { $ref: '#/components/schemas/PayinStatus' }
+        status: { $ref: '#/components/schemas/PayinStatus' }
+        status_reason: { type: string, nullable: true }
+        asset: { type: string }
+        network: { type: string }
+        expected_amount: { type: string }
+        tx_hash: { type: string, nullable: true }
+        occurred_at: { type: string, format: date-time }
     ErrorResponse:
       type: object
       required: [code, message, data]

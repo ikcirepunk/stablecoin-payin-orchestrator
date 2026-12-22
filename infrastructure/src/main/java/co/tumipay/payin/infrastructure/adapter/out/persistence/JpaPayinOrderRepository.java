@@ -41,14 +41,16 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
     private final AssetNetworkJpaRepository assetNetworks;
     private final EntityManager entityManager;
     private final JdbcClient jdbc;
+    private final StatusNotificationWriter notifications;
 
     JpaPayinOrderRepository(
             PayinOrderJpaRepository orders, AssetNetworkJpaRepository assetNetworks,
-            EntityManager entityManager, JdbcClient jdbc) {
+            EntityManager entityManager, JdbcClient jdbc, StatusNotificationWriter notifications) {
         this.orders = orders;
         this.assetNetworks = assetNetworks;
         this.entityManager = entityManager;
         this.jdbc = jdbc;
+        this.notifications = notifications;
     }
 
     @Override
@@ -114,6 +116,10 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
                     ? null
                     : entity.findTransaction(change.transfer()).map(OnchainTransactionEntity::getId).orElseThrow();
             entityManager.persist(new StatusHistoryEntity(entity.getId(), change, transactionId));
+            // La creación no se avisa: el comercio ya la recibió en la respuesta.
+            if (change.from() != null) {
+                notifications.write(order, change);
+            }
         }
     }
 

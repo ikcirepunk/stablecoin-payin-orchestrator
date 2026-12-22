@@ -53,6 +53,16 @@ payin:
     initial-delay: 1s
     max-delay: 5m
     max-attempts: 8
+  notifications:
+    signing-secret: ${NOTIFICATION_SIGNING_SECRET}
+    connect-timeout: 3s
+    request-timeout: 10s
+    allow-private-addresses: false
+  notification-retry:
+    initial-delay: 10s
+    max-delay: 1h
+    max-attempts: 12
+  notification-lease: 60s
   workers:
     enabled: true
     concurrency: 4

@@ -8,6 +8,9 @@ import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox;
 import co.tumipay.payin.application.command.custodyevent.ProcessCustodyEventHandler;
 import co.tumipay.payin.application.command.custodyevent.ReceiveCustodyEventHandler;
 import co.tumipay.payin.application.command.expirepayins.ExpirePayinsHandler;
+import co.tumipay.payin.application.command.notifymerchant.DeliverNotificationHandler;
+import co.tumipay.payin.application.command.notifymerchant.NotificationOutbox;
+import co.tumipay.payin.application.command.notifymerchant.NotificationSender;
 import co.tumipay.payin.application.query.getbalance.BalanceReadRepository;
 import co.tumipay.payin.application.query.getbalance.GetBalanceHandler;
 import co.tumipay.payin.application.query.getpayin.GetPayinHandler;
@@ -67,6 +70,15 @@ class UseCaseConfiguration {
     ExpirePayinsHandler expirePayinsHandler(
             PayinOrderRepository orders, TransactionRunner transactions, PayinProperties properties, Clock clock) {
         return new ExpirePayinsHandler(orders, transactions, properties.expiration().grace(), clock);
+    }
+
+    @Bean
+    DeliverNotificationHandler deliverNotificationHandler(
+            NotificationOutbox outbox, NotificationSender sender, TransactionRunner transactions,
+            PayinProperties properties, Clock clock) {
+        return new DeliverNotificationHandler(
+                outbox, sender, transactions, properties.notificationRetry().toPolicy(),
+                properties.notificationLease(), clock);
     }
 
     @Bean

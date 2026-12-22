@@ -25,5 +25,5 @@
 - [x] 4.4 Consulta de saldo por activo
 
 ## 5. Notificaciones y entrega
-- [ ] 5.1 Outbox con reintentos, backoff y firma
+- [x] 5.1 Outbox con reintentos, backoff y firma
 - [ ] 5.2 Imagen Docker, integración continua y ejemplos con HMAC

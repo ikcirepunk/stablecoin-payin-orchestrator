@@ -5,5 +5,12 @@ payin:
       simulated: test-only-custody-webhook-secret-0001
   event-retry:
     max-attempts: 2
+  notifications:
+    signing-secret: test-only-notification-secret-000001
+    connect-timeout: 1s
+    request-timeout: 1s
+    allow-private-addresses: true
+  notification-retry:
+    max-attempts: 3
   workers:
     enabled: false
