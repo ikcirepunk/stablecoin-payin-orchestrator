@@ -2,7 +2,7 @@
 
 Microservicio que crea órdenes de cobro en USDC o USDT, asigna una dirección de depósito, sigue las confirmaciones en la red, acredita al comercio en un ledger de partida doble y le avisa cada cambio de estado.
 
-Java 21 · Spring Boot 4 con WebFlux funcional · PostgreSQL 17 · RabbitMQ 4 · Arquitectura hexagonal con CQRS
+Java 21 · Spring Boot 4 con WebFlux funcional · PostgreSQL 17 · RabbitMQ 4 · web3j 6 · Arquitectura hexagonal con CQRS
 
 ## Ejecutar
 
@@ -109,7 +109,7 @@ flowchart LR
 
     subgraph application
         command[command: crear orden, recibir y procesar eventos, expirar, notificar]
-        query[query: orden y saldo]
+        query[query: orden, saldo y transacción on-chain]
     end
 
     subgraph domain

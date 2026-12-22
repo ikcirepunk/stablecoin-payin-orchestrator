@@ -81,3 +81,15 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 - `docker compose up` y `scripts/demo.sh` de principio a fin.
 - Con RabbitMQ apagado, 20 pagos recibidos con 202 y acreditados al volver. Con el servicio detenido a la fuerza tras recibir otros 20, todos acreditados al reiniciar. En total, 40 pagos y 40 asientos.
 - Los logs no contienen datos personales ni secretos.
+
+## 2026-12-22 · Lectura on-chain con web3j
+
+**Decisión de Erick:** implementar también el último punto opcional de la prueba.
+
+**Generó el agente:** el adaptador con web3j, la consulta `GET /v1/onchain/{network}/transactions/{tx_hash}`, su especificación, el script de ejemplo y las pruebas. Propuso dejarla como consulta, sin participar en la acreditación, porque las transacciones de la custodia simulada no existen en ninguna red.
+
+**Validación:**
+- `./gradlew build`: 294 pruebas, sin fallos, en Windows y en un contenedor Linux. Usan un nodo local que responde con el recibo de una transferencia real de Sepolia.
+- Con el servicio en Docker se leyeron transferencias reales de Ethereum Sepolia y Polygon Amoy.
+- OpenSpec en modo estricto, validador de OpenAPI y Trivy sobre la imagen, sin hallazgos.
+- Los logs no contienen secretos, datos personales ni la dirección del nodo.
