@@ -48,3 +48,23 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 - OpenSpec CLI en modo estricto y validador de OpenAPI.
 - `docker compose up` y `scripts/demo.sh` de principio a fin. Los logs no contienen datos personales ni secretos.
 - gitleaks sobre todo el historial y Trivy sobre la imagen.
+
+## 2026-12-22 · Migración a WebFlux funcional
+
+**Decisión de Erick:** usar WebFlux con un estilo funcional y declarativo, fácil de leer, en lugar de Spring MVC con hilos virtuales, que era la propuesta del agente.
+
+**Generó el agente:** las rutas funcionales, los handlers, los workers como flujos, el cliente de avisos con `WebClient`, el aislamiento de JPA y JDBC, y el paso de las pruebas a un servidor real con BlockHound.
+
+**Errores del agente detectados y corregidos durante el trabajo:**
+
+| Error | Cómo se detectó | Corrección |
+|---|---|---|
+| El validador leía archivos del classpath en el event loop en cada petición, porque con JPA presente consulta si cada atributo es perezoso | BlockHound: 62 pruebas con error 500 | El validador ya no consulta a JPA, porque solo valida peticiones |
+| Los textos de validación se leían del disco en el primer rechazo, en el idioma de la máquina | BlockHound: 7 pruebas | Textos en inglés, cargados al arrancar; una prueba lo comprueba en una máquina en español |
+| Si el cliente se desconectaba, se interrumpía el hilo en plena transacción | Relectura del código; se demostró con una prueba que falló tres de tres veces | Un caso de uso que empezó siempre termina |
+
+**Validación:**
+- `./gradlew build`: 278 pruebas, sin fallos. La suite de infraestructura se repitió mientras se construía la imagen.
+- En Docker, 80 peticiones de creación cortadas a mitad de camino: al repetirlas, todas las que habían empezado devolvieron la misma orden, sin conexiones rotas.
+- `docker compose up` y `scripts/demo.sh` de principio a fin. Los logs no contienen datos personales ni secretos.
+- OpenSpec CLI en modo estricto y validador de OpenAPI.

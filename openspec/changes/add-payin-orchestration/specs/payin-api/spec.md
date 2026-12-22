@@ -38,6 +38,14 @@ El sistema MUST validar presencia y formato de cada campo, y que el activo esté
 - **WHEN** se pide USDT en STELLAR
 - **THEN** se responde 422
 
+#### Scenario: Cuerpo demasiado grande
+- **WHEN** el cuerpo supera 256 KB
+- **THEN** se responde 413 sin interpretarlo
+
+#### Scenario: El comercio se desconecta
+- **WHEN** el comercio cierra la conexión mientras se registra la orden
+- **THEN** la operación en curso termina, y repetir la petición con la misma clave devuelve la misma orden
+
 ### Requirement: Consulta de orden
 La consulta MUST incluir las transacciones on-chain asociadas y el historial de estados en orden cronológico.
 

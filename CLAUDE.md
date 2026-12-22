@@ -11,6 +11,9 @@ Los módulos están en `src/`.
 - `domain`: Java puro. Sin dependencias en `build.gradle.kts`. Aquí viven agregados, value objects, enums y puertos.
 - `application`: solo depende de `domain`. Casos de uso separados en `command` y `query`. Sin anotaciones de framework.
 - `infrastructure`: Spring, JPA, HTTP y configuración. Los handlers se conectan en `config`, no con `@Component`.
+- HTTP con WebFlux funcional: las rutas se declaran en `ApiRoutes` y los handlers son cadenas de `Mono`, sin `subscribe()` ni `block()`.
+- Todo acceso bloqueante pasa por `Blocking` o `ReactiveBus`. Si BlockHound falla, se mueve o se elimina la llamada; no se silencia.
+- Reactor no entra en `domain` ni en `application`.
 - Un command cambia estado y devuelve lo mínimo. Una query nunca escribe y devuelve vistas, no agregados.
 - El dominio no conoce HTTP: lanza `DomainException` con un `ErrorCode`; la traducción ocurre en `adapter/in/web`.
 

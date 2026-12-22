@@ -47,8 +47,12 @@ Tres intentos con espera exponencial y un circuit breaker por proveedor. Reinten
 ### Reglas críticas también en la base
 El dominio valida primero. La base repite lo que no puede fallar: unicidad, asientos balanceados e inmutabilidad.
 
-### Spring MVC con hilos virtuales
-JPA bloquea el hilo. WebFlux obligaría a aislar cada acceso a datos sin mejorar el resultado.
+### WebFlux funcional en los bordes, JPA y JDBC adentro
+Las rutas, los workers y el envío de avisos se escriben como flujos declarativos: `ApiRoutes` es el índice del API y cada handler se lee de arriba hacia abajo. Los casos de uso siguen siendo Java sin Reactor, y cada uno corre completo en un hilo, igual que su transacción.
+
+JPA y JDBC bloquean, así que un único punto (`Blocking`) los lleva a hilos propios. BlockHound hace fallar las pruebas si algo bloquea el event loop. Un caso de uso que ya empezó no se interrumpe si el cliente se desconecta: cortarlo rompería la transacción y su conexión.
+
+El costo es que la base sigue siendo el límite de rendimiento: WebFlux evita retener hilos durante la red, no acelera las consultas. R2DBC lo resolvería, pero obligaría a dejar JPA, que es un requisito, y a llevar Reactor hasta los casos de uso.
 
 ## Finalidad por red
 

@@ -2,7 +2,7 @@
 
 Microservicio que crea órdenes de cobro en USDC o USDT, asigna una dirección de depósito, sigue las confirmaciones en la red, acredita al comercio en un ledger de partida doble y le avisa cada cambio de estado.
 
-Java 21 · Spring Boot 4 · PostgreSQL 17 · Arquitectura hexagonal con CQRS
+Java 21 · Spring Boot 4 con WebFlux funcional · PostgreSQL 17 · Arquitectura hexagonal con CQRS
 
 ## Ejecutar
 
@@ -85,7 +85,7 @@ flowchart LR
     provider([Proveedor de custodia])
 
     subgraph infrastructure
-        api[API REST]
+        api[API REST: rutas funcionales]
         hook[Webhook de custodia]
         workers[Workers]
         bus[CommandBus / QueryBus]
@@ -160,6 +160,7 @@ sequenceDiagram
 | Agregado y máquina de estados | `PayinOrder` es el único que cambia su estado; toda transición no declarada falla |
 | Inbox | Responder rápido al proveedor sin perder eventos |
 | Outbox | No avisar algo que se revirtió ni perder un aviso confirmado |
+| Rutas funcionales | [ApiRoutes](src/infrastructure/src/main/java/co/tumipay/payin/infrastructure/adapter/in/web/ApiRoutes.java) es el índice del API: qué existe, quién puede usarlo y quién lo atiende |
 | Strategy | Proveedor de custodia por red y formato de dirección por red |
 | Idempotency key | Creación de órdenes y solicitud de direcciones |
 | Circuit breaker, reintento y backoff | Llamadas a custodia y al comercio |
@@ -193,6 +194,7 @@ stateDiagram-v2
 
 - **Los decimales dependen de la red.** USDC usa 6 en Ethereum y 7 en Stellar. Cada cuenta del ledger es de un activo en una red, y el saldo total se expresa en la mayor escala para no perder precisión.
 - **La orden contiene sus transferencias.** Todos sus eventos compiten por una misma versión, y los duplicados, reorgs y pagos múltiples se resuelven en un solo lugar.
+- **WebFlux en los bordes, JPA y JDBC adentro.** HTTP, workers y avisos son flujos declarativos; los casos de uso siguen siendo Java sin Reactor. El acceso a datos bloquea, así que corre en hilos propios y nunca en el event loop.
 - **PostgreSQL como cola.** El inbox y el outbox evitan escribir en dos sistemas a la vez. Un broker tendría sentido cuando otros servicios necesiten estos eventos.
 - **Nada externo dentro de una transacción.** Ni custodia ni el webhook del comercio retienen una conexión a la base.
 - **La base repite las reglas críticas.** Rechaza asientos descuadrados, cambios al ledger y una segunda acreditación, aunque falle el código.
@@ -247,6 +249,7 @@ Se configuran en la tabla `networks`. Cada orden guarda el umbral vigente al cre
 | Módulos de Gradle y ArchUnit | Dependencias prohibidas, `double` o `float`, escrituras desde una query | `./gradlew build` |
 | `-Xlint:all -Werror` | Código con advertencias | `./gradlew build` |
 | Pruebas unitarias del dominio, con mínimo de 90 % de líneas y 85 % de ramas | Reglas sin verificar | `./gradlew build` |
+| BlockHound en las pruebas | Llamadas bloqueantes en el event loop | `./gradlew build` |
 | Pruebas de integración con PostgreSQL real | Diferencias con una base simulada; condiciones de carrera | `./gradlew build` |
 | Validación de OpenSpec y OpenAPI | Documentación que no corresponde | CI |
 | gitleaks y Trivy | Secretos en el historial; dependencias vulnerables | CI |
