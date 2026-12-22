@@ -16,6 +16,7 @@ import co.tumipay.payin.domain.asset.AssetCode;
 import co.tumipay.payin.domain.asset.AssetNetwork;
 import co.tumipay.payin.domain.asset.AssetNetworkKey;
 import co.tumipay.payin.domain.asset.AssetNetworkRepository;
+import co.tumipay.payin.domain.asset.BlockchainAddress;
 import co.tumipay.payin.domain.asset.NetworkCode;
 import co.tumipay.payin.domain.custody.CustodyProvider;
 import co.tumipay.payin.domain.custody.CustodyRejectedException;
@@ -199,6 +200,11 @@ class CreatePayinHandlerTest {
         @Override
         public Optional<PayinOrder> findById(PayinId id) {
             return Optional.ofNullable(stored.get(id));
+        }
+
+        @Override
+        public Optional<PayinOrder> findByDepositAddress(NetworkCode network, BlockchainAddress address) {
+            throw new UnsupportedOperationException();
         }
     }
 

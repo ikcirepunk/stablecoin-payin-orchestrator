@@ -44,3 +44,15 @@ payin:
       ETHEREUM: simulated
       POLYGON: simulated
       STELLAR: simulated
+  custody-webhook:
+    tolerance: 5m
+    secrets:
+      simulated: ${CUSTODY_WEBHOOK_SECRET}
+  event-retry:
+    initial-delay: 1s
+    max-delay: 5m
+    max-attempts: 8
+  workers:
+    enabled: true
+    concurrency: 4
+    poll-interval: 500ms

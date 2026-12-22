@@ -1,5 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
+import co.tumipay.payin.domain.asset.BlockchainAddress;
+import co.tumipay.payin.domain.asset.NetworkCode;
 import co.tumipay.payin.domain.merchant.MerchantId;
 import co.tumipay.payin.domain.payin.Payer;
 import co.tumipay.payin.domain.payin.PayinId;
@@ -82,6 +84,12 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
     @Override
     public Optional<PayinOrder> findById(PayinId id) {
         return orders.findById(id.value()).map(PayinOrderMapper::toDomain);
+    }
+
+    @Override
+    public Optional<PayinOrder> findByDepositAddress(NetworkCode network, BlockchainAddress address) {
+        return orders.findByDepositAddress_NetworkCodeAndDepositAddress_Address(network.value(), address.value())
+                .map(PayinOrderMapper::toDomain);
     }
 
     private void appendHistory(PayinOrder order, PayinOrderEntity entity) {

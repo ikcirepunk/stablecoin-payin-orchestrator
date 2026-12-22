@@ -14,14 +14,14 @@
 - [x] 2.4 Ejecución local documentada
 
 ## 3. Eventos de custodia
-- [ ] 3.1 Webhook con HMAC e inbox
-- [ ] 3.2 Worker con reintentos
-- [ ] 3.3 Pruebas: duplicados, desorden, reorg y montos distintos
+- [x] 3.1 Webhook con HMAC e inbox
+- [x] 3.2 Worker con reintentos
+- [x] 3.3 Pruebas: duplicados, desorden, reorg y montos distintos
 
 ## 4. Acreditación
-- [ ] 4.1 Asiento de acreditación y reverso
+- [x] 4.1 Asiento de acreditación y reverso
 - [ ] 4.2 Expiración programada
-- [ ] 4.3 Prueba de concurrencia en la acreditación
+- [x] 4.3 Prueba de concurrencia en la acreditación
 - [ ] 4.4 Consulta de saldo por activo
 
 ## 5. Notificaciones y entrega

@@ -2,6 +2,8 @@ package co.tumipay.payin.infrastructure.adapter.in.web;
 
 import co.tumipay.payin.domain.shared.DomainException;
 import co.tumipay.payin.domain.shared.InvalidValueException;
+import jakarta.validation.ConstraintViolationException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import org.slf4j.Logger;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import tools.jackson.core.JacksonException;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -32,6 +35,15 @@ class GlobalExceptionHandler {
         return invalidFields(e.getBindingResult().getFieldErrors().stream()
                 .map(error -> new FieldProblem(toSnakeCase(error.getField()), error.getDefaultMessage()))
                 .distinct()
+                .toList());
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ApiResponse<ErrorDetails>> onInvalidObject(ConstraintViolationException e) {
+        return invalidFields(e.getConstraintViolations().stream()
+                .map(violation -> new FieldProblem(
+                        toSnakeCase(violation.getPropertyPath().toString()), violation.getMessage()))
+                .sorted(Comparator.comparing(FieldProblem::field))
                 .toList());
     }
 
@@ -56,8 +68,8 @@ class GlobalExceptionHandler {
     }
 
     /** No se registra ni devuelve la causa: puede contener fragmentos del cuerpo con datos personales. */
-    @ExceptionHandler
-    ResponseEntity<ApiResponse<ErrorDetails>> onUnreadableBody(HttpMessageNotReadableException e) {
+    @ExceptionHandler({HttpMessageNotReadableException.class, JacksonException.class})
+    ResponseEntity<ApiResponse<ErrorDetails>> onUnreadableBody(RuntimeException e) {
         return respond(ApiError.MALFORMED_REQUEST, "Request body is not valid JSON or has a value of the wrong type", null);
     }
 

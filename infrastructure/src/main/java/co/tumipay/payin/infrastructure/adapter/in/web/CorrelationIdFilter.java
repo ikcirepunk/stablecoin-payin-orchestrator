@@ -18,7 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class CorrelationIdFilter extends OncePerRequestFilter {
 
     static final String HEADER = "X-Correlation-Id";
-    private static final String MDC_KEY = "correlation_id";
+    static final String MDC_KEY = "correlation_id";
     /** Un formato estricto evita inyectar líneas falsas en los logs. */
     private static final Pattern FORMAT = Pattern.compile("[A-Za-z0-9_-]{8,64}");
 

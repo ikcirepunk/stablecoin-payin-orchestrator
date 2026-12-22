@@ -1,0 +1,28 @@
+package co.tumipay.payin.application.command.custodyevent;
+
+import co.tumipay.payin.domain.custody.CustodyEvent;
+import co.tumipay.payin.domain.payin.PayinId;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface CustodyEventInbox {
+
+    /** @return false si el proveedor ya había enviado un evento con ese identificador */
+    boolean store(CustodyEvent event, String rawPayload, String correlationId, Instant receivedAt);
+
+    /** Toma un evento pendiente y lo mantiene bloqueado hasta el fin de la transacción actual. */
+    Optional<ClaimedEvent> claimNext(Instant now);
+
+    void markProcessed(ClaimedEvent event, PayinId payinId, Instant now);
+
+    void markUnmatched(ClaimedEvent event, String reason, Instant now);
+
+    void scheduleRetry(ClaimedEvent event, String error, Instant nextAttemptAt);
+
+    void markFailed(ClaimedEvent event, String error, Instant now);
+
+    /** @param attempts intentos fallidos anteriores */
+    record ClaimedEvent(UUID id, CustodyEvent event, int attempts, String correlationId) {
+    }
+}

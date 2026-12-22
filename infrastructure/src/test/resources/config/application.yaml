@@ -1,0 +1,9 @@
+# Se suma a la configuración principal. Son valores de prueba, no secretos.
+payin:
+  custody-webhook:
+    secrets:
+      simulated: test-only-custody-webhook-secret-0001
+  event-retry:
+    max-attempts: 2
+  workers:
+    enabled: false

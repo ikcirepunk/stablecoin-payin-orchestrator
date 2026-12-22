@@ -1,5 +1,7 @@
 package co.tumipay.payin.domain.payin;
 
+import co.tumipay.payin.domain.asset.BlockchainAddress;
+import co.tumipay.payin.domain.asset.NetworkCode;
 import java.util.Optional;
 
 public interface PayinOrderRepository {
@@ -11,4 +13,6 @@ public interface PayinOrderRepository {
     void update(PayinOrder order);
 
     Optional<PayinOrder> findById(PayinId id);
+
+    Optional<PayinOrder> findByDepositAddress(NetworkCode network, BlockchainAddress address);
 }

@@ -4,11 +4,15 @@ import co.tumipay.payin.application.command.createpayin.CreatePayinHandler;
 import co.tumipay.payin.application.command.createpayin.DepositAddressAssigner;
 import co.tumipay.payin.application.command.createpayin.ExpirationPolicy;
 import co.tumipay.payin.application.command.createpayin.IdempotencyStore;
+import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox;
+import co.tumipay.payin.application.command.custodyevent.ProcessCustodyEventHandler;
+import co.tumipay.payin.application.command.custodyevent.ReceiveCustodyEventHandler;
 import co.tumipay.payin.application.query.getpayin.GetPayinHandler;
 import co.tumipay.payin.application.query.getpayin.PayinReadRepository;
 import co.tumipay.payin.application.shared.TransactionRunner;
 import co.tumipay.payin.domain.asset.AssetNetworkRepository;
 import co.tumipay.payin.domain.custody.CustodyProvider;
+import co.tumipay.payin.domain.ledger.LedgerRepository;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
 import java.time.Clock;
 import java.time.Duration;
@@ -41,6 +45,19 @@ class UseCaseConfiguration {
                 properties.expiration().defaultDuration(), properties.expiration().maxDuration());
         return new CreatePayinHandler(
                 orders, assetNetworks, idempotency, depositAddresses, transactions, expiration, clock);
+    }
+
+    @Bean
+    ReceiveCustodyEventHandler receiveCustodyEventHandler(CustodyEventInbox inbox, Clock clock) {
+        return new ReceiveCustodyEventHandler(inbox, clock);
+    }
+
+    @Bean
+    ProcessCustodyEventHandler processCustodyEventHandler(
+            CustodyEventInbox inbox, PayinOrderRepository orders, AssetNetworkRepository assetNetworks,
+            LedgerRepository ledger, TransactionRunner transactions, PayinProperties properties, Clock clock) {
+        return new ProcessCustodyEventHandler(
+                inbox, orders, assetNetworks, ledger, transactions, properties.eventRetry().toPolicy(), clock);
     }
 
     @Bean

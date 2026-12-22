@@ -18,7 +18,9 @@ info:
     | 102 | 400 | Falta `Idempotency-Key` o su formato es inválido |
     | 104 | 405 | Método no permitido |
     | 105 | 415 | Tipo de contenido no soportado |
+    | 106 | 413 | Cuerpo demasiado grande |
     | 200 | 401 | `X-Api-Key` ausente o inválida |
+    | 201 | 401 | Firma del webhook ausente, inválida o vencida |
     | 300 | 404 | La orden no existe |
     | 301 | 404 | El recurso no existe |
     | 400 | 409 | El identificador de orden del comercio ya fue usado |
