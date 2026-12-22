@@ -397,7 +397,7 @@ components:
         event_type: { type: string, enum: [TRANSFER_DETECTED, CONFIRMATIONS_UPDATED, TRANSFER_REORGED] }
         network: { type: string, example: ETHEREUM }
         tx_hash: { type: string, pattern: '^(0x)?[0-9a-fA-F]{64}$' }
-        log_index: { type: integer, minimum: 0, description: En Stellar, el índice de la operación }
+        log_index: { type: integer, minimum: 0, description: 'En Stellar, el índice de la operación' }
         from_address: { type: string }
         to_address: { type: string }
         asset: { type: string, description: Código del activo o contrato del token, example: USDC }

@@ -15,5 +15,33 @@ services:
       timeout: 3s
       retries: 30
 
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://postgres:5432/payin
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      PAYIN_DEMO_API_KEY: ${PAYIN_DEMO_API_KEY:?falta en .env}
+      CUSTODY_WEBHOOK_SECRET: ${CUSTODY_WEBHOOK_SECRET:?falta en .env}
+      NOTIFICATION_SIGNING_SECRET: ${NOTIFICATION_SIGNING_SECRET:?falta en .env}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
 volumes:
   postgres-data:

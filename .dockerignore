@@ -1,0 +1,11 @@
+# Solo entra lo necesario para compilar; así ningún secreto local llega a una capa de la imagen.
+*
+!gradle
+!gradlew
+!*.gradle.kts
+!gradle.properties
+!domain
+!application
+!infrastructure
+**/build
+**/.env*
