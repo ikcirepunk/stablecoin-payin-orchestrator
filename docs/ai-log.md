@@ -61,6 +61,7 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 |---|---|---|
 | El validador leía archivos del classpath en el event loop en cada petición, porque con JPA presente consulta si cada atributo es perezoso | BlockHound: 62 pruebas con error 500 | El validador ya no consulta a JPA, porque solo valida peticiones |
 | Los textos de validación se leían del disco en el primer rechazo, en el idioma de la máquina | BlockHound: 7 pruebas | Textos en inglés, cargados al arrancar; una prueba lo comprueba en una máquina en español |
+| Generar el identificador de correlación leía `/dev/urandom` en el event loop; en Windows no ocurre y el agente solo había probado allí | El CI falló después de subir a `main`; se reprodujo en un contenedor Linux | Generador que toma la semilla una sola vez, al arrancar |
 | Si el cliente se desconectaba, se interrumpía el hilo en plena transacción | Relectura del código; se demostró con una prueba que falló tres de tres veces | Un caso de uso que empezó siempre termina |
 
 **Validación:**
