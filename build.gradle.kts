@@ -27,6 +27,8 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // Procesos cortos: compilar solo con C1 arranca antes y no cambia lo que se prueba.
+        jvmArgs("-XX:TieredStopAtLevel=1")
         testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
 }

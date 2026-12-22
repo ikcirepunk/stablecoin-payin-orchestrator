@@ -19,3 +19,8 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation(libs.archunit)
 }
+
+tasks.test {
+    // Cada proceso levanta su propio PostgreSQL, así que las clases no comparten datos.
+    maxParallelForks = 2
+}
