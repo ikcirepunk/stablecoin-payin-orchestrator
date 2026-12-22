@@ -3,15 +3,15 @@
 ## 1. Base
 - [x] 1.1 Especificación, instrucciones para agentes y bitácora
 - [x] 1.2 Contrato OpenAPI y diccionario de errores
-- [ ] 1.3 Módulos Gradle, buses de command y query, reglas ArchUnit
-- [ ] 1.4 Dominio: orden, transferencias, máquina de estados y asientos
-- [ ] 1.5 Migraciones del modelo completo
+- [x] 1.3 Módulos Gradle, buses de command y query, reglas ArchUnit
+- [x] 1.4 Dominio: orden, transferencias, máquina de estados y asientos
+- [x] 1.5 Migraciones del modelo completo
 
 ## 2. Creación y consulta de órdenes
-- [ ] 2.1 POST /v1/payins con idempotencia y custodia simulada
-- [ ] 2.2 GET /v1/payins/{id} con transacciones e historial
-- [ ] 2.3 Logs estructurados con correlación
-- [ ] 2.4 Ejecución local documentada
+- [x] 2.1 POST /v1/payins con idempotencia y custodia simulada
+- [x] 2.2 GET /v1/payins/{id} con transacciones e historial
+- [x] 2.3 Logs estructurados con correlación
+- [x] 2.4 Ejecución local documentada
 
 ## 3. Eventos de custodia
 - [ ] 3.1 Webhook con HMAC e inbox
