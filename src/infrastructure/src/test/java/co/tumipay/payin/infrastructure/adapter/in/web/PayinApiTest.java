@@ -19,14 +19,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(OutputCaptureExtension.class)
 class PayinApiTest extends IntegrationTest {
@@ -51,11 +47,6 @@ class PayinApiTest extends IntegrationTest {
             }
             """;
 
-    @Autowired
-    private MockMvcTester mvc;
-    @Autowired
-    private JsonMapper json;
-
     private TestMerchant merchant;
 
     @BeforeEach
@@ -63,34 +54,16 @@ class PayinApiTest extends IntegrationTest {
         merchant = newMerchant();
     }
 
-    private MvcTestResult create(String key, String body) {
-        return mvc.post().uri("/v1/payins")
+    private Response create(String key, String body) {
+        return exchange(http.post().uri("/v1/payins")
                 .header("X-Api-Key", merchant.apiKey())
                 .header("Idempotency-Key", key)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(body)
-                .exchange();
+                .bodyValue(body));
     }
 
-    private MvcTestResult get(TestMerchant as, String payinId) {
-        return mvc.get().uri("/v1/payins/{id}", payinId).header("X-Api-Key", as.apiKey()).exchange();
-    }
-
-    private JsonNode body(MvcTestResult result) {
-        try {
-            return json.readTree(result.getResponse().getContentAsString());
-        } catch (java.io.UnsupportedEncodingException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private JsonNode data(MvcTestResult result) {
-        return body(result).get("data");
-    }
-
-    private void assertError(MvcTestResult result, int status, String code) {
-        assertThat(result).hasStatus(status);
-        assertThat(body(result).get("code").asString()).isEqualTo(code);
+    private Response get(TestMerchant as, String payinId) {
+        return exchange(http.get().uri("/v1/payins/{id}", payinId).header("X-Api-Key", as.apiKey()));
     }
 
     private long ordersOfMerchant() {
@@ -100,12 +73,12 @@ class PayinApiTest extends IntegrationTest {
 
     @Test
     void createsAnOrderAndReturnsItWithItsHistory() {
-        MvcTestResult created = create("key-00000001", VALID);
+        Response created = create("key-00000001", VALID);
 
-        assertThat(created).hasStatus(201);
-        assertThat(body(created).get("code").asString()).isEqualTo("000");
-        assertThat(body(created).get("message").asString()).isEqualTo("Successful operation");
-        JsonNode order = data(created);
+        assertThat(created.status()).isEqualTo(201);
+        assertThat(created.body().get("code").asString()).isEqualTo("000");
+        assertThat(created.body().get("message").asString()).isEqualTo("Successful operation");
+        JsonNode order = created.data();
         assertThat(order.get("status").asString()).isEqualTo("AWAITING_PAYMENT");
         assertThat(order.get("deposit_address").asString()).matches("0x[0-9a-f]{40}");
         assertThat(order.get("expected_amount").isString()).isTrue();
@@ -113,9 +86,9 @@ class PayinApiTest extends IntegrationTest {
         assertThat(order.get("required_confirmations").asInt()).isEqualTo(64);
 
         String payinId = order.get("payin_id").asString();
-        assertThat(created.getResponse().getHeader("Location")).isEqualTo("/v1/payins/" + payinId);
+        assertThat(created.headers().getFirst("Location")).isEqualTo("/v1/payins/" + payinId);
 
-        JsonNode detail = data(get(merchant, payinId));
+        JsonNode detail = get(merchant, payinId).data();
         assertThat(detail.get("transactions").isEmpty()).isTrue();
         assertThat(detail.get("metadata").get("cart").asString()).isEqualTo("77");
         assertThat(detail.get("status_history").valueStream().map(step -> step.get("to").asString()))
@@ -126,7 +99,7 @@ class PayinApiTest extends IntegrationTest {
     void usesTheDecimalsOfTheNetwork() {
         String stellar = VALID.replace("ETHEREUM", "STELLAR")
                 .replace("0xABCDEFabcdefABCDEFabcdefABCDEFabcdefABCD", "G" + "A".repeat(55));
-        JsonNode order = data(create("key-00000001", stellar));
+        JsonNode order = create("key-00000001", stellar).data();
 
         assertThat(order.get("decimals").asInt()).isEqualTo(7);
         assertThat(order.get("deposit_address").asString()).matches("G[A-Z2-7]{55}");
@@ -134,11 +107,11 @@ class PayinApiTest extends IntegrationTest {
 
     @Test
     void aRepeatedRequestReturnsTheOriginalOrder() {
-        String first = data(create("key-00000001", VALID)).get("payin_id").asString();
-        MvcTestResult second = create("key-00000001", VALID);
+        String first = create("key-00000001", VALID).data().get("payin_id").asString();
+        Response second = create("key-00000001", VALID);
 
-        assertThat(second).hasStatus(200);
-        assertThat(data(second).get("payin_id").asString()).isEqualTo(first);
+        assertThat(second.status()).isEqualTo(200);
+        assertThat(second.data().get("payin_id").asString()).isEqualTo(first);
         assertThat(ordersOfMerchant()).isOne();
     }
 
@@ -155,21 +128,21 @@ class PayinApiTest extends IntegrationTest {
         int requests = 12;
         CountDownLatch start = new CountDownLatch(1);
         try (ExecutorService pool = Executors.newFixedThreadPool(requests)) {
-            Callable<MvcTestResult> request = () -> {
+            Callable<Response> request = () -> {
                 start.await();
                 return create("key-00000001", VALID);
             };
-            List<Future<MvcTestResult>> futures =
+            List<Future<Response>> futures =
                     IntStream.range(0, requests).mapToObj(i -> pool.submit(request)).toList();
             start.countDown();
 
-            List<MvcTestResult> results = new java.util.ArrayList<>();
-            for (Future<MvcTestResult> future : futures) {
+            List<Response> results = new java.util.ArrayList<>();
+            for (Future<Response> future : futures) {
                 results.add(future.get());
             }
-            assertThat(results).extracting(result -> result.getResponse().getStatus())
+            assertThat(results).extracting(result -> result.status())
                     .containsOnly(200, 201).containsOnlyOnce(201);
-            assertThat(results.stream().map(result -> data(result).get("payin_id").asString()).distinct()).hasSize(1);
+            assertThat(results.stream().map(result -> result.data().get("payin_id").asString()).distinct()).hasSize(1);
         }
         assertThat(ordersOfMerchant()).isOne();
     }
@@ -177,15 +150,15 @@ class PayinApiTest extends IntegrationTest {
     @Test
     void recoversAfterACustodyFailure() {
         doThrow(new CustodyUnavailableException("timeout", null)).when(custody).createDepositAddress(any());
-        MvcTestResult first = create("key-00000001", VALID);
-        assertThat(first).hasStatus(201);
-        assertThat(data(first).get("status").asString()).isEqualTo("CREATED");
-        assertThat(data(first).get("deposit_address").isNull()).isTrue();
+        Response first = create("key-00000001", VALID);
+        assertThat(first.status()).isEqualTo(201);
+        assertThat(first.data().get("status").asString()).isEqualTo("CREATED");
+        assertThat(first.data().get("deposit_address").isNull()).isTrue();
 
         org.mockito.Mockito.reset(custody);
-        MvcTestResult retry = create("key-00000001", VALID);
-        assertThat(retry).hasStatus(200);
-        assertThat(data(retry).get("status").asString()).isEqualTo("AWAITING_PAYMENT");
+        Response retry = create("key-00000001", VALID);
+        assertThat(retry.status()).isEqualTo(200);
+        assertThat(retry.data().get("status").asString()).isEqualTo("AWAITING_PAYMENT");
     }
 
     @ParameterizedTest
@@ -199,10 +172,10 @@ class PayinApiTest extends IntegrationTest {
         "\"expires_in_minutes\": 30|\"expires_in_minutes\": 0|expires_in_minutes",
         "\"merchant_order_id\": \"ORDER-1\",| |merchant_order_id"})
     void reportsTheInvalidField(String original, String replacement, String field) {
-        MvcTestResult result = create("key-00000001", VALID.replace(original, replacement == null ? "" : replacement));
+        Response result = create("key-00000001", VALID.replace(original, replacement == null ? "" : replacement));
 
         assertError(result, 400, "100");
-        assertThat(data(result).get("errors").get(0).get("field").asString()).isEqualTo(field);
+        assertThat(result.data().get("errors").get(0).get("field").asString()).isEqualTo(field);
         assertThat(ordersOfMerchant()).isZero();
     }
 
@@ -213,6 +186,18 @@ class PayinApiTest extends IntegrationTest {
     }
 
     @Test
+    void rejectsAnOversizedBody() {
+        assertError(create("key-00000001", VALID.replace("ORDER-1", "x".repeat(300_000))), 413, "106");
+    }
+
+    @Test
+    void doesNotEchoMetadataKeys() {
+        Response result = create("key-00000001", VALID.replace("\"cart\"", "\"" + "k".repeat(41) + "\""));
+        assertError(result, 400, "100");
+        assertThat(result.data().get("errors").get(0).get("field").asString()).isEqualTo("metadata");
+    }
+
+    @Test
     void rejectsAnAssetNotIssuedOnTheNetwork() {
         assertError(create("key-00000001", VALID.replace("USDC", "USDT").replace("ETHEREUM", "STELLAR")), 422, "410");
     }
@@ -220,13 +205,13 @@ class PayinApiTest extends IntegrationTest {
     @Test
     void requiresHeaders() {
         assertError(create("short", VALID), 400, "102");
-        assertError(mvc.post().uri("/v1/payins").contentType(MediaType.APPLICATION_JSON).content("{").exchange(), 401, "200");
+        assertError(exchange(http.post().uri("/v1/payins").contentType(MediaType.APPLICATION_JSON).bodyValue("{")), 401, "200");
         assertError(get(new TestMerchant(merchant.id(), "wrong"), UUID.randomUUID().toString()), 401, "200");
     }
 
     @Test
     void hidesOrdersOfOtherMerchants() {
-        String payinId = data(create("key-00000001", VALID)).get("payin_id").asString();
+        String payinId = create("key-00000001", VALID).data().get("payin_id").asString();
         assertError(get(newMerchant(), payinId), 404, "300");
         assertError(get(merchant, UUID.randomUUID().toString()), 404, "300");
         assertError(get(merchant, "not-a-uuid"), 400, "100");
@@ -234,26 +219,26 @@ class PayinApiTest extends IntegrationTest {
 
     @Test
     void usesTheSameEnvelopeForHttpErrors() {
-        assertError(mvc.get().uri("/unknown").exchange(), 404, "301");
-        assertError(mvc.delete().uri("/v1/payins").exchange(), 405, "104");
-        assertError(mvc.post().uri("/v1/payins").header("X-Api-Key", merchant.apiKey())
-                .contentType(MediaType.TEXT_PLAIN).content("x").exchange(), 415, "105");
+        assertError(exchange(http.get().uri("/unknown")), 404, "301");
+        assertError(exchange(http.delete().uri("/v1/payins")), 405, "104");
+        assertError(exchange(http.post().uri("/v1/payins").header("X-Api-Key", merchant.apiKey())
+                .contentType(MediaType.TEXT_PLAIN).bodyValue("x")), 415, "105");
     }
 
     @Test
     void returnsAValidCorrelationIdAndReplacesAnUnsafeOne() {
         assertThat(correlationIdFor("trace-0001")).isEqualTo("trace-0001");
-        assertThat(correlationIdFor("bad\nvalue")).matches("[0-9a-f-]{36}");
+        assertThat(correlationIdFor("<bad value>")).matches("[0-9a-f-]{36}");
     }
 
     private String correlationIdFor(String received) {
-        return mvc.get().uri("/v1/payins/{id}", UUID.randomUUID()).header("X-Api-Key", merchant.apiKey())
-                .header("X-Correlation-Id", received).exchange().getResponse().getHeader("X-Correlation-Id");
+        return exchange(http.get().uri("/v1/payins/{id}", UUID.randomUUID()).header("X-Api-Key", merchant.apiKey())
+                .header("X-Correlation-Id", received)).headers().getFirst("X-Correlation-Id");
     }
 
     @Test
     void logsTheOrderWithoutPersonalDataOrSecrets(CapturedOutput output) {
-        String payinId = data(create("key-00000001", VALID)).get("payin_id").asString();
+        String payinId = create("key-00000001", VALID).data().get("payin_id").asString();
         create("key-00000001", VALID.replace("ada@example.com", "broken"));
 
         assertThat(output.getAll()).contains(payinId).contains("correlation_id");

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.JsonNode;
 
 class BalanceApiTest extends FlowTest {
@@ -17,12 +16,12 @@ class BalanceApiTest extends FlowTest {
         merchant = newMerchant();
     }
 
-    private MvcTestResult balance(String apiKey, String asset) {
-        return mvc.get().uri("/v1/balances/{asset}", asset).header("X-Api-Key", apiKey).exchange();
+    private Response balance(String apiKey, String asset) {
+        return exchange(http.get().uri("/v1/balances/{asset}", asset).header("X-Api-Key", apiKey));
     }
 
     private JsonNode balance() {
-        return body(balance(merchant.apiKey(), "USDC")).get("data");
+        return balance(merchant.apiKey(), "USDC").data();
     }
 
     private String balanceOn(String network) {
@@ -65,7 +64,7 @@ class BalanceApiTest extends FlowTest {
     @Test
     void showsOnlyTheBalanceOfTheMerchant() {
         pay("ETHEREUM", "1500000", 64);
-        JsonNode other = body(balance(newMerchant().apiKey(), "USDC")).get("data");
+        JsonNode other = balance(newMerchant().apiKey(), "USDC").data();
         assertThat(other.get("total").asString()).isEqualTo("0");
     }
 
@@ -74,10 +73,5 @@ class BalanceApiTest extends FlowTest {
         assertError(balance(merchant.apiKey(), "DOGE"), 404, "302");
         assertError(balance(merchant.apiKey(), "usdc"), 400, "100");
         assertError(balance("unknown", "USDC"), 401, "200");
-    }
-
-    private void assertError(MvcTestResult result, int status, String code) {
-        assertThat(result).hasStatus(status);
-        assertThat(body(result).get("code").asString()).isEqualTo(code);
     }
 }

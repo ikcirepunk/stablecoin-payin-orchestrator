@@ -2,36 +2,36 @@ package co.tumipay.payin.infrastructure.adapter.in.worker;
 
 import co.tumipay.payin.application.command.custodyevent.ProcessCustodyEventCommand;
 import co.tumipay.payin.application.command.custodyevent.ProcessedCustodyEvent;
-import co.tumipay.payin.application.shared.CommandBus;
-import java.util.Optional;
+import co.tumipay.payin.infrastructure.bus.ReactiveBus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Component
 class CustodyEventWorker {
 
     private static final Logger log = LoggerFactory.getLogger(CustodyEventWorker.class);
 
-    private final CommandBus commands;
+    private final ReactiveBus bus;
     private final WorkerProperties properties;
 
-    CustodyEventWorker(CommandBus commands, WorkerProperties properties) {
-        this.commands = commands;
+    CustodyEventWorker(ReactiveBus bus, WorkerProperties properties) {
+        this.bus = bus;
         this.properties = properties;
     }
 
     @Scheduled(fixedDelayString = "${payin.workers.poll-interval}")
-    void processPendingEvents() {
-        ConcurrentDrain.run(properties.concurrency(), this::processNext);
+    Flux<ProcessedCustodyEvent> processPendingEvents() {
+        return Drain.inParallel(properties.concurrency(), processNext())
+                .doOnNext(CustodyEventWorker::log);
     }
 
-    private boolean processNext() {
-        Optional<ProcessedCustodyEvent> processed = commands.send(new ProcessCustodyEventCommand());
-        processed.ifPresent(CustodyEventWorker::log);
-        return processed.isPresent();
+    private Mono<ProcessedCustodyEvent> processNext() {
+        return bus.send(new ProcessCustodyEventCommand()).flatMap(Mono::justOrEmpty);
     }
 
     private static void log(ProcessedCustodyEvent event) {

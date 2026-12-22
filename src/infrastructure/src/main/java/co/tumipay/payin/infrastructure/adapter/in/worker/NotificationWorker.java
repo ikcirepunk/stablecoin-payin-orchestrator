@@ -2,36 +2,36 @@ package co.tumipay.payin.infrastructure.adapter.in.worker;
 
 import co.tumipay.payin.application.command.notifymerchant.DeliverNotificationCommand;
 import co.tumipay.payin.application.command.notifymerchant.DeliveryAttempt;
-import co.tumipay.payin.application.shared.CommandBus;
-import java.util.Optional;
+import co.tumipay.payin.infrastructure.bus.ReactiveBus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Component
 class NotificationWorker {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationWorker.class);
 
-    private final CommandBus commands;
+    private final ReactiveBus bus;
     private final WorkerProperties properties;
 
-    NotificationWorker(CommandBus commands, WorkerProperties properties) {
-        this.commands = commands;
+    NotificationWorker(ReactiveBus bus, WorkerProperties properties) {
+        this.bus = bus;
         this.properties = properties;
     }
 
     @Scheduled(fixedDelayString = "${payin.workers.poll-interval}")
-    void deliverPendingNotifications() {
-        ConcurrentDrain.run(properties.concurrency(), this::deliverNext);
+    Flux<DeliveryAttempt> deliverPendingNotifications() {
+        return Drain.inParallel(properties.concurrency(), deliverNext())
+                .doOnNext(NotificationWorker::log);
     }
 
-    private boolean deliverNext() {
-        Optional<DeliveryAttempt> attempt = commands.send(new DeliverNotificationCommand());
-        attempt.ifPresent(NotificationWorker::log);
-        return attempt.isPresent();
+    private Mono<DeliveryAttempt> deliverNext() {
+        return bus.send(new DeliverNotificationCommand()).flatMap(Mono::justOrEmpty);
     }
 
     private static void log(DeliveryAttempt attempt) {

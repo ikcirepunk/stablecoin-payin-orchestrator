@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 class CustodyWebhookTest extends FlowTest {
 
@@ -25,18 +24,13 @@ class CustodyWebhookTest extends FlowTest {
                 .param("id", event.id()).query(Long.class).single() > 0;
     }
 
-    private void assertRejected(MvcTestResult result, int status, String code) {
-        assertThat(result).hasStatus(status);
-        assertThat(body(result).get("code").asString()).isEqualTo(code);
-    }
-
     @Test
     void storesASignedEventWithoutProcessingIt() {
         Event event = anyEvent();
-        MvcTestResult result = send(event);
+        Response result = send(event);
 
-        assertThat(result).hasStatus(202);
-        assertThat(body(result).get("data").get("duplicate").asBoolean()).isFalse();
+        assertThat(result.status()).isEqualTo(202);
+        assertThat(result.body().get("data").get("duplicate").asBoolean()).isFalse();
         assertThat(jdbc.sql("SELECT status FROM custody_events WHERE provider_event_id = :id")
                 .param("id", event.id()).query(String.class).single()).isEqualTo("PENDING");
     }
@@ -45,10 +39,10 @@ class CustodyWebhookTest extends FlowTest {
     void acceptsADuplicateWithoutStoringItAgain() {
         Event event = anyEvent();
         send(event);
-        MvcTestResult repeated = send(event);
+        Response repeated = send(event);
 
-        assertThat(repeated).hasStatus(202);
-        assertThat(body(repeated).get("data").get("duplicate").asBoolean()).isTrue();
+        assertThat(repeated.status()).isEqualTo(202);
+        assertThat(repeated.body().get("data").get("duplicate").asBoolean()).isTrue();
         assertThat(jdbc.sql("SELECT count(*) FROM custody_events WHERE provider_event_id = :id")
                 .param("id", event.id()).query(Long.class).single()).isOne();
     }
@@ -59,15 +53,15 @@ class CustodyWebhookTest extends FlowTest {
         String content = event.toJson();
         String signature = sign(now, content);
 
-        assertRejected(post(content, now, "sha256=" + "0".repeat(64)), 401, "201");
-        assertRejected(post(content.replace("\"5\"", "\"500\""), now, signature), 401, "201");
-        assertRejected(post(content, String.valueOf(Long.parseLong(now) - 1), signature), 401, "201");
-        assertRejected(post(content, "not-a-number", signature), 401, "201");
-        assertRejected(mvc.post().uri("/v1/webhooks/custody/simulated")
-                .contentType(MediaType.APPLICATION_JSON).content(content).exchange(), 401, "201");
-        assertRejected(mvc.post().uri("/v1/webhooks/custody/unknown")
+        assertError(post(content, now, "sha256=" + "0".repeat(64)), 401, "201");
+        assertError(post(content.replace("\"5\"", "\"500\""), now, signature), 401, "201");
+        assertError(post(content, String.valueOf(Long.parseLong(now) - 1), signature), 401, "201");
+        assertError(post(content, "not-a-number", signature), 401, "201");
+        assertError(exchange(http.post().uri("/v1/webhooks/custody/simulated")
+                .contentType(MediaType.APPLICATION_JSON).bodyValue(content)), 401, "201");
+        assertError(exchange(http.post().uri("/v1/webhooks/custody/unknown")
                 .header("X-Timestamp", now).header("X-Signature", signature)
-                .contentType(MediaType.APPLICATION_JSON).content(content).exchange(), 401, "201");
+                .contentType(MediaType.APPLICATION_JSON).bodyValue(content)), 401, "201");
         assertThat(isStored(event)).isFalse();
     }
 
@@ -75,7 +69,7 @@ class CustodyWebhookTest extends FlowTest {
     void rejectsAnOldMessageEvenWithAValidSignature() {
         String old = String.valueOf(Instant.now().minus(Duration.ofMinutes(6)).getEpochSecond());
         String content = anyEvent().toJson();
-        assertRejected(post(content, old, sign(old, content)), 401, "201");
+        assertError(post(content, old, sign(old, content)), 401, "201");
     }
 
     @ParameterizedTest
@@ -85,18 +79,18 @@ class CustodyWebhookTest extends FlowTest {
     void reportsTheInvalidField(String original, String replacement, String field) {
         Event event = anyEvent();
         String content = event.toJson().replaceFirst(original, replacement);
-        MvcTestResult result = post(content, now, sign(now, content));
+        Response result = post(content, now, sign(now, content));
 
-        assertRejected(result, 400, "100");
-        assertThat(body(result).get("data").get("errors").get(0).get("field").asString()).isEqualTo(field);
+        assertError(result, 400, "100");
+        assertThat(result.body().get("data").get("errors").get(0).get("field").asString()).isEqualTo(field);
         assertThat(isStored(event)).isFalse();
     }
 
     @Test
     void rejectsUnreadableOrOversizedBodies() {
-        assertRejected(post("{", now, sign(now, "{")), 400, "101");
-        assertRejected(post("null", now, sign(now, "null")), 400, "101");
+        assertError(post("{", now, sign(now, "{")), 400, "101");
+        assertError(post("null", now, sign(now, "null")), 400, "101");
         String huge = "x".repeat(64 * 1024 + 1);
-        assertRejected(post(huge, now, sign(now, huge)), 413, "106");
+        assertError(post(huge, now, sign(now, huge)), 413, "106");
     }
 }

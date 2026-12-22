@@ -9,15 +9,21 @@ import co.tumipay.payin.infrastructure.security.ApiKeyHasher;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.web.reactive.server.EntityExchangeResult;
+import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
-/** Una sola base y un solo contexto para todas las pruebas. Cada prueba usa su propio comercio. */
-@SpringBootTest
-@AutoConfigureMockMvc
+/** Una sola base y un solo servidor real para todas las pruebas. Cada prueba usa su propio comercio. */
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient(timeout = "30s")
 public abstract class IntegrationTest {
 
     @ServiceConnection
@@ -29,6 +35,10 @@ public abstract class IntegrationTest {
 
     @Autowired
     protected JdbcClient jdbc;
+    @Autowired
+    protected WebTestClient http;
+    @Autowired
+    protected JsonMapper json;
 
     @MockitoSpyBean
     protected CustodyAdapter custody;
@@ -37,6 +47,24 @@ public abstract class IntegrationTest {
     protected LedgerRepository ledger;
 
     public record TestMerchant(MerchantId id, String apiKey) {
+    }
+
+    protected record Response(int status, HttpHeaders headers, JsonNode body) {
+
+        public JsonNode data() {
+            return body.get("data");
+        }
+    }
+
+    protected Response exchange(WebTestClient.RequestHeadersSpec<?> request) {
+        EntityExchangeResult<byte[]> result = request.exchange().expectBody().returnResult();
+        return new Response(
+                result.getStatus().value(), result.getResponseHeaders(), json.readTree(result.getResponseBody()));
+    }
+
+    protected static void assertError(Response response, int status, String code) {
+        assertThat(response.status()).isEqualTo(status);
+        assertThat(response.body().get("code").asString()).isEqualTo(code);
     }
 
     protected TestMerchant newMerchant() {

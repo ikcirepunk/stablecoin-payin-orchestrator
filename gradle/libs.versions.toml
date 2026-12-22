@@ -2,12 +2,14 @@
 spring-boot = "4.2.1"
 archunit = "1.5.1"
 resilience4j = "2.4.0"
+blockhound = "1.0.19.RELEASE"
 
 [libraries]
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 resilience4j-circuitbreaker = { module = "io.github.resilience4j:resilience4j-circuitbreaker", version.ref = "resilience4j" }
 resilience4j-retry = { module = "io.github.resilience4j:resilience4j-retry", version.ref = "resilience4j" }
+blockhound = { module = "io.projectreactor.tools:blockhound-junit-platform", version.ref = "blockhound" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

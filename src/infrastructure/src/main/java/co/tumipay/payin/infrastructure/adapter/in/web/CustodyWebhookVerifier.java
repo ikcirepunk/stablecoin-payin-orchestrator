@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.server.ServerRequest;
 
 @Component
 class CustodyWebhookVerifier {
@@ -21,7 +22,10 @@ class CustodyWebhookVerifier {
     }
 
     /** No distingue la causa del rechazo, para no orientar a quien intente falsificar un evento. */
-    void verify(String provider, String timestamp, String signature, byte[] body) {
+    void verify(ServerRequest request, byte[] body) {
+        String provider = request.pathVariable("provider");
+        String timestamp = request.headers().firstHeader("X-Timestamp");
+        String signature = request.headers().firstHeader("X-Signature");
         String secret = properties.secrets().get(provider);
         boolean valid = secret != null
                 && signature != null

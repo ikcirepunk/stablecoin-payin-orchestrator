@@ -8,7 +8,6 @@ import co.tumipay.payin.application.shared.TransactionRunner;
 import co.tumipay.payin.domain.asset.AssetNetwork;
 import co.tumipay.payin.domain.asset.AssetNetworkRepository;
 import co.tumipay.payin.domain.custody.CustodyEvent;
-import co.tumipay.payin.domain.custody.CustodyEventType;
 import co.tumipay.payin.domain.ledger.JournalEntry;
 import co.tumipay.payin.domain.ledger.LedgerRepository;
 import co.tumipay.payin.domain.onchain.OnChainTransfer;
@@ -76,22 +75,25 @@ public final class ProcessCustodyEventHandler
 
     private ProcessedCustodyEvent apply(ClaimedEvent claimed, Instant now) {
         CustodyEvent event = claimed.event();
-        Optional<AssetNetwork> assetNetwork = assetNetworks.findByReference(event.network(), event.assetReference());
-        if (assetNetwork.isEmpty()) {
-            return unmatched(claimed, "Unknown asset or network", now);
-        }
-        TransferObservation observation = toObservation(event, assetNetwork.get());
-        Optional<PayinOrder> found = orders.findByDepositAddress(event.network(), observation.to())
-                .filter(order -> order.details().assetNetwork().equals(assetNetwork.get().key()));
-        if (found.isEmpty()) {
-            return unmatched(claimed, "No order expects this asset at the destination address", now);
-        }
+        return assetNetworks.findByReference(event.network(), event.assetReference())
+                .map(assetNetwork -> apply(claimed, assetNetwork, now))
+                .orElseGet(() -> unmatched(claimed, "Unknown asset or network", now));
+    }
 
-        PayinOrder order = found.get();
-        if (event.type() == CustodyEventType.TRANSFER_REORGED) {
-            revert(order, observation, now);
-        } else {
-            observe(order, observation, now);
+    private ProcessedCustodyEvent apply(ClaimedEvent claimed, AssetNetwork assetNetwork, Instant now) {
+        TransferObservation observation = toObservation(claimed.event(), assetNetwork);
+        return orders.findByDepositAddress(assetNetwork.key().network(), observation.to())
+                .filter(order -> order.details().assetNetwork().equals(assetNetwork.key()))
+                .map(order -> apply(claimed, order, observation, now))
+                .orElseGet(() -> unmatched(
+                        claimed, "No order expects this asset at the destination address", now));
+    }
+
+    private ProcessedCustodyEvent apply(
+            ClaimedEvent claimed, PayinOrder order, TransferObservation observation, Instant now) {
+        switch (claimed.event().type()) {
+            case TRANSFER_DETECTED, CONFIRMATIONS_UPDATED -> observe(order, observation, now);
+            case TRANSFER_REORGED -> revert(order, observation, now);
         }
         inbox.markProcessed(claimed, order.id(), now);
         return ProcessedCustodyEvent.of(claimed, order.id(), Outcome.APPLIED, order.status().name());

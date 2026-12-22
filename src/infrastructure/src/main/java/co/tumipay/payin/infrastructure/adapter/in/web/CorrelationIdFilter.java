@@ -1,39 +1,40 @@
 package co.tumipay.payin.infrastructure.adapter.in.web;
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
+import co.tumipay.payin.infrastructure.reactive.CorrelationId;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
-import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.reactive.function.server.ServerRequest;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebFilter;
+import org.springframework.web.server.WebFilterChain;
+import reactor.core.publisher.Mono;
 
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
-class CorrelationIdFilter extends OncePerRequestFilter {
+class CorrelationIdFilter implements WebFilter {
 
-    static final String HEADER = "X-Correlation-Id";
-    static final String MDC_KEY = "correlation_id";
+    private static final String HEADER = "X-Correlation-Id";
     /** Un formato estricto evita inyectar líneas falsas en los logs. */
     private static final Pattern FORMAT = Pattern.compile("[A-Za-z0-9_-]{8,64}");
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-            throws ServletException, IOException {
-        String received = request.getHeader(HEADER);
-        String correlationId =
-                received != null && FORMAT.matcher(received).matches() ? received : UUID.randomUUID().toString();
-        response.setHeader(HEADER, correlationId);
-        MDC.put(MDC_KEY, correlationId);
-        try {
-            chain.doFilter(request, response);
-        } finally {
-            MDC.remove(MDC_KEY);
-        }
+    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+        String correlationId = Optional.ofNullable(exchange.getRequest().getHeaders().getFirst(HEADER))
+                .filter(FORMAT.asMatchPredicate())
+                .orElseGet(() -> UUID.randomUUID().toString());
+        exchange.getResponse().getHeaders().set(HEADER, correlationId);
+        return chain.filter(exchange).contextWrite(context -> context.put(CorrelationId.KEY, correlationId));
+    }
+
+    static String correlationIdOf(ServerRequest request) {
+        return correlationIdOf(request.exchange());
+    }
+
+    static String correlationIdOf(ServerWebExchange exchange) {
+        return exchange.getResponse().getHeaders().getFirst(HEADER);
     }
 }

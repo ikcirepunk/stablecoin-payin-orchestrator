@@ -6,7 +6,6 @@ import co.tumipay.payin.application.command.custodyevent.ProcessCustodyEventComm
 import co.tumipay.payin.application.command.custodyevent.ProcessedCustodyEvent;
 import co.tumipay.payin.application.shared.CommandBus;
 import co.tumipay.payin.infrastructure.security.HmacSignature;
-import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -15,10 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Recorre el servicio por sus entradas reales: crea órdenes por HTTP y envía eventos firmados. */
 public abstract class FlowTest extends IntegrationTest {
@@ -26,10 +22,6 @@ public abstract class FlowTest extends IntegrationTest {
     protected static final String WEBHOOK_SECRET = "test-only-custody-webhook-secret-0001";
     protected static final int REQUIRED = 64;
 
-    @Autowired
-    protected MockMvcTester mvc;
-    @Autowired
-    protected JsonMapper json;
     @Autowired
     protected CommandBus commands;
 
@@ -42,19 +34,18 @@ public abstract class FlowTest extends IntegrationTest {
 
     protected Order newOrder(TestMerchant merchant, String network, String amount) {
         String reference = UUID.randomUUID().toString();
-        MvcTestResult result = mvc.post().uri("/v1/payins")
+        Response result = exchange(http.post().uri("/v1/payins")
                 .header("X-Api-Key", merchant.apiKey())
                 .header("Idempotency-Key", reference)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+                .bodyValue("""
                         {"merchant_order_id": "%s", "expected_amount": "%s", "asset": "USDC", "network": "%s",
                          "country": "CO", "webhook_url": "https://merchant.example/hook",
                          "payer": {"document_type": "CC", "document_number": "1000000001",
                                    "full_name": "Ada Prueba", "email": "ada@example.com"}}
-                        """.formatted(reference, amount, network))
-                .exchange();
-        assertThat(result).hasStatus(201);
-        JsonNode data = body(result).get("data");
+                        """.formatted(reference, amount, network)));
+        assertThat(result.status()).isEqualTo(201);
+        JsonNode data = result.body().get("data");
         return new Order(merchant, data.get("payin_id").asString(), data.get("deposit_address").asString());
     }
 
@@ -115,7 +106,7 @@ public abstract class FlowTest extends IntegrationTest {
         }
     }
 
-    protected MvcTestResult send(Event event) {
+    protected Response send(Event event) {
         String timestamp = String.valueOf(Instant.now().getEpochSecond());
         String content = event.toJson();
         return post(content, timestamp, sign(timestamp, content));
@@ -125,19 +116,18 @@ public abstract class FlowTest extends IntegrationTest {
         return HmacSignature.sign(WEBHOOK_SECRET, timestamp, content.getBytes(StandardCharsets.UTF_8));
     }
 
-    protected MvcTestResult post(String content, String timestamp, String signature) {
-        return mvc.post().uri("/v1/webhooks/custody/simulated")
+    protected Response post(String content, String timestamp, String signature) {
+        return exchange(http.post().uri("/v1/webhooks/custody/simulated")
                 .header("X-Timestamp", timestamp)
                 .header("X-Signature", signature)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(content)
-                .exchange();
+                .bodyValue(content));
     }
 
     /** Envía los eventos en ese orden y procesa todo lo pendiente. */
     protected List<ProcessedCustodyEvent> deliver(Event... events) {
         for (Event event : events) {
-            assertThat(send(event)).hasStatus(202);
+            assertThat(send(event).status()).isEqualTo(202);
         }
         return processPending();
     }
@@ -152,8 +142,8 @@ public abstract class FlowTest extends IntegrationTest {
     }
 
     protected JsonNode detail(Order order) {
-        return body(mvc.get().uri("/v1/payins/{id}", order.id())
-                .header("X-Api-Key", order.merchant().apiKey()).exchange()).get("data");
+        return exchange(http.get().uri("/v1/payins/{id}", order.id())
+                .header("X-Api-Key", order.merchant().apiKey())).data();
     }
 
     protected void assertStatus(Order order, String status, String reason) {
@@ -161,14 +151,6 @@ public abstract class FlowTest extends IntegrationTest {
         assertThat(detail.get("status").asString()).isEqualTo(status);
         assertThat(detail.get("status_reason").isNull() ? null : detail.get("status_reason").asString())
                 .isEqualTo(reason);
-    }
-
-    protected JsonNode body(MvcTestResult result) {
-        try {
-            return json.readTree(result.getResponse().getContentAsString());
-        } catch (UnsupportedEncodingException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     protected List<String> entriesOf(Order order) {
