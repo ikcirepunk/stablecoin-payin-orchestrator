@@ -1,0 +1,10 @@
+# Lee el archivo .env de la raíz, tanto si se arranca desde ella como desde el módulo.
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+payin:
+  demo:
+    api-key: ${PAYIN_DEMO_API_KEY}

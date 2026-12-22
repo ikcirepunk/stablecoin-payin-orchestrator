@@ -1,0 +1,50 @@
+package co.tumipay.payin.infrastructure.config;
+
+import co.tumipay.payin.application.command.createpayin.CreatePayinHandler;
+import co.tumipay.payin.application.command.createpayin.DepositAddressAssigner;
+import co.tumipay.payin.application.command.createpayin.ExpirationPolicy;
+import co.tumipay.payin.application.command.createpayin.IdempotencyStore;
+import co.tumipay.payin.application.query.getpayin.GetPayinHandler;
+import co.tumipay.payin.application.query.getpayin.PayinReadRepository;
+import co.tumipay.payin.application.shared.TransactionRunner;
+import co.tumipay.payin.domain.asset.AssetNetworkRepository;
+import co.tumipay.payin.domain.custody.CustodyProvider;
+import co.tumipay.payin.domain.payin.PayinOrderRepository;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Raíz de composición: el único lugar que conecta los casos de uso con sus adaptadores. */
+@Configuration(proxyBeanMethods = false)
+class UseCaseConfiguration {
+
+    /** PostgreSQL guarda microsegundos; con la misma precisión, lo escrito es igual a lo leído. */
+    @Bean
+    Clock clock() {
+        return Clock.tick(Clock.systemUTC(), Duration.of(1, ChronoUnit.MICROS));
+    }
+
+    @Bean
+    DepositAddressAssigner depositAddressAssigner(
+            PayinOrderRepository orders, CustodyProvider custody, TransactionRunner transactions, Clock clock) {
+        return new DepositAddressAssigner(orders, custody, transactions, clock);
+    }
+
+    @Bean
+    CreatePayinHandler createPayinHandler(
+            PayinOrderRepository orders, AssetNetworkRepository assetNetworks, IdempotencyStore idempotency,
+            DepositAddressAssigner depositAddresses, TransactionRunner transactions,
+            PayinProperties properties, Clock clock) {
+        ExpirationPolicy expiration = new ExpirationPolicy(
+                properties.expiration().defaultDuration(), properties.expiration().maxDuration());
+        return new CreatePayinHandler(
+                orders, assetNetworks, idempotency, depositAddresses, transactions, expiration, clock);
+    }
+
+    @Bean
+    GetPayinHandler getPayinHandler(PayinReadRepository payins) {
+        return new GetPayinHandler(payins);
+    }
+}
