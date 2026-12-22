@@ -110,12 +110,12 @@ flowchart LR
     api & hook & workers --> bus
     bus --> command & query
     command --> model
-    persistence & custody -.implementan puertos.-> model
+    persistence & custody -. implementan sus puertos .-> model
     persistence --> db
     custody -->|pide dirección| provider
     sender -->|aviso firmado| merchant
-    command -.puerto.-> sender
-    query -.puerto.-> persistence
+    command -. a través de un puerto .-> sender
+    query -. a través de un puerto .-> persistence
 ```
 
 | Módulo | Contiene | Depende de |
