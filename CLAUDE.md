@@ -7,6 +7,7 @@ Microservicio de orquestación de pay-ins en stablecoins. Java 21, Spring Boot 4
 2. Consulta la documentación vigente de cada librería; no asumas APIs de memoria (Spring Boot 4 usa Jackson 3 y starters modulares).
 
 ## Arquitectura (la verifican Gradle y ArchUnit)
+Los módulos están en `src/`.
 - `domain`: Java puro. Sin dependencias en `build.gradle.kts`. Aquí viven agregados, value objects, enums y puertos.
 - `application`: solo depende de `domain`. Casos de uso separados en `command` y `query`. Sin anotaciones de framework.
 - `infrastructure`: Spring, JPA, HTTP y configuración. Los handlers se conectan en `config`, no con `@Component`.

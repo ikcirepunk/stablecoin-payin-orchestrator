@@ -77,7 +77,7 @@ curl http://localhost:8080/v1/webhooks/custody/simulated \
 
 ## Arquitectura
 
-Cada capa es un módulo de Gradle, así que una dependencia en la dirección equivocada no compila.
+Cada capa es un módulo de Gradle dentro de `src`, así que una dependencia en la dirección equivocada no compila.
 
 ```mermaid
 flowchart LR
@@ -120,9 +120,9 @@ flowchart LR
 
 | Módulo | Contiene | Depende de |
 |---|---|---|
-| [domain](domain) | Agregados, value objects, enums y puertos, en Java puro | nada |
-| [application](application) | Casos de uso, separados en `command` y `query` | domain |
-| [infrastructure](infrastructure) | Spring Boot, HTTP, persistencia, custodia, workers y configuración | application |
+| [domain](src/domain) | Agregados, value objects, enums y puertos, en Java puro | nada |
+| [application](src/application) | Casos de uso, separados en `command` y `query` | domain |
+| [infrastructure](src/infrastructure) | Spring Boot, HTTP, persistencia, custodia, workers y configuración | application |
 
 ### De un evento a un saldo
 
@@ -282,5 +282,5 @@ Para producción faltaría el despliegue: publicar la imagen identificada por co
 
 - [Especificación OpenSpec](openspec/changes/add-payin-orchestration/specs), [diseño](openspec/changes/add-payin-orchestration/design.md) y [tareas](openspec/changes/add-payin-orchestration/tasks.md)
 - [Contrato OpenAPI](docs/api/openapi.yaml)
-- [Migraciones](infrastructure/src/main/resources/db/migration)
+- [Migraciones](src/infrastructure/src/main/resources/db/migration)
 - [Instrucciones para agentes de IA](CLAUDE.md) y [bitácora](docs/ai-log.md)

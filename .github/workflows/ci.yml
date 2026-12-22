@@ -32,7 +32,7 @@ jobs:
         if: failure()
         with:
           name: test-reports
-          path: '*/build/reports'
+          path: 'src/*/build/reports'
 
   contracts:
     name: Especificación y contrato

@@ -3,7 +3,7 @@ FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 COPY . .
 RUN --mount=type=cache,target=/root/.gradle ./gradlew :infrastructure:bootJar --no-daemon --console=plain
-RUN cp infrastructure/build/libs/infrastructure-*.jar application.jar \
+RUN cp src/infrastructure/build/libs/infrastructure-*.jar application.jar \
     && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
 FROM eclipse-temurin:21-jre-alpine

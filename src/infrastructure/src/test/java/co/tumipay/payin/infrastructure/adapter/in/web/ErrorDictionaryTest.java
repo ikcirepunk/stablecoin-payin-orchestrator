@@ -13,7 +13,7 @@ class ErrorDictionaryTest {
     @ParameterizedTest
     @EnumSource(ApiError.class)
     void everyErrorIsDocumentedInTheContract(ApiError error) throws IOException {
-        String contract = Files.readString(Path.of("..", "docs", "api", "openapi.yaml"));
+        String contract = Files.readString(Path.of("..", "..", "docs", "api", "openapi.yaml"));
         assertThat(contract).contains("| " + error.code() + " | " + error.status().value() + " |");
     }
 }
