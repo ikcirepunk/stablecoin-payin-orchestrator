@@ -19,8 +19,16 @@ Los commands usan el agregado y JPA; las queries leen vistas con SQL directo. No
 ### La orden es el límite de consistencia
 `PayinOrder` contiene sus transferencias. Todos los eventos de una orden compiten por la misma versión optimista, y por eso las reglas de duplicados, reorgs y transferencias múltiples se resuelven en un solo lugar.
 
-### Inbox en PostgreSQL
-El webhook inserta y responde. Un worker toma eventos con `FOR UPDATE SKIP LOCKED`. Kafka o RabbitMQ agregarían una escritura doble (base y broker) que obligaría a tener un inbox de todos modos.
+### Inbox en PostgreSQL, reparto con RabbitMQ
+El webhook guarda el evento en el inbox y responde. Un worker reserva los pendientes, publica su identificador en RabbitMQ y varios consumidores los procesan.
+
+Publicar desde el webhook sería una escritura doble: si la base confirma y el broker falla, el pago se pierde. Por eso la verdad está en el inbox y la cola solo reparte el trabajo:
+- **Mensaje perdido o broker caído:** la reserva vence en 60 segundos y el evento se publica otra vez.
+- **Mensaje repetido:** el consumidor solo toma eventos pendientes; el segundo no encuentra nada que hacer.
+- **Procesamiento fallido:** el mensaje se descarta y el inbox decide cuándo reintentar, así que no hace falta una cola de mensajes muertos.
+- **Datos personales:** no salen de la base, porque el mensaje solo lleva un identificador.
+
+El mensaje vence junto con su reserva, para que las repeticiones no se acumulen. El costo es un componente más que operar y hasta medio segundo de espera antes de publicar. RabbitMQ y no Kafka, porque se reparten tareas: no hace falta conservar ni releer un historial, que ya está en el inbox.
 
 ### Creación en dos transacciones
 1. Reservar la clave de idempotencia y guardar la orden en CREATED.
@@ -68,5 +76,6 @@ Son valores iniciales; se cambian en la tabla `networks`.
 - **Un proveedor comprometido puede firmar eventos falsos** → la lectura on-chain con web3j permitiría contrastarlos.
 - **Reorg más profundo que el umbral** → asiento de reverso y ON_HOLD; el saldo puede quedar negativo si el comercio ya lo usó.
 - **Los datos del pagador se comparten entre órdenes del mismo comercio** → una corrección de nombre o correo se refleja en órdenes anteriores.
+- **RabbitMQ caído más de dos minutos** (el margen de expiración) → una orden pagada a tiempo puede expirar antes de procesar su evento; el pago no se pierde, pero queda en ON_HOLD para revisión.
 - **Stellar no tiene log_index** → se usa el índice de la operación dentro de la transacción.
 - **Si CONFIRMATIONS_UPDATED llega primero y su fecha es posterior al vencimiento**, un pago hecho a tiempo queda en ON_HOLD por LATE_PAYMENT → es el lado seguro: se revisa, no se pierde ni se acredita de más.

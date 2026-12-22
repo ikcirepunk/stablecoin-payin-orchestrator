@@ -28,3 +28,4 @@
 - [x] 5.1 Outbox con reintentos, backoff y firma
 - [x] 5.2 Imagen Docker, integración continua y ejemplos con HMAC
 - [x] 5.3 WebFlux funcional, con BlockHound en las pruebas
+- [x] 5.4 Reparto de eventos con RabbitMQ

@@ -1,6 +1,6 @@
 # Instrucciones persistentes para agentes de IA
 
-Microservicio de orquestación de pay-ins en stablecoins. Java 21, Spring Boot 4, PostgreSQL.
+Microservicio de orquestación de pay-ins en stablecoins. Java 21, Spring Boot 4, PostgreSQL, RabbitMQ.
 
 ## Antes de tocar código
 1. Lee la especificación en `openspec/changes/add-payin-orchestration/`. Si el comportamiento pedido no está ahí, actualiza primero la especificación.
@@ -22,6 +22,7 @@ Los módulos están en `src/`.
 - Nunca sumar montos de distinta red: USDC tiene 6 decimales en Ethereum y 7 en Stellar.
 - Los estados solo cambian con métodos de `PayinOrder`. Sin setters de estado.
 - El ledger solo recibe inserciones. Las correcciones son asientos de reverso.
+- RabbitMQ no es fuente de verdad: un mensaje perdido o repetido no puede cambiar el resultado. Solo viaja el identificador del evento.
 - Ninguna llamada externa dentro de una transacción de base de datos.
 - La idempotencia se apoya en restricciones únicas de la base, no en una lectura previa.
 - Logs sin secretos ni datos personales (documento, nombre, correo, API key).

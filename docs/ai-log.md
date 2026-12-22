@@ -69,3 +69,15 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 - En Docker, 80 peticiones de creación cortadas a mitad de camino: al repetirlas, todas las que habían empezado devolvieron la misma orden, sin conexiones rotas.
 - `docker compose up` y `scripts/demo.sh` de principio a fin. Los logs no contienen datos personales ni secretos.
 - OpenSpec CLI en modo estricto y validador de OpenAPI.
+
+## 2026-12-22 · Eventos con RabbitMQ
+
+**Decisión de Erick:** procesar los eventos del proveedor con RabbitMQ, como servicio adicional en `docker-compose.yml`. El agente había recomendado no agregar un broker.
+
+**Generó el agente:** la reserva y publicación de eventos pendientes, el consumidor, el servicio de Docker y las pruebas con RabbitMQ real. Se mantuvo el inbox para no escribir en dos sistemas a la vez.
+
+**Validación:**
+- `./gradlew build`: 282 pruebas, sin fallos, en Windows y en un contenedor Linux.
+- `docker compose up` y `scripts/demo.sh` de principio a fin.
+- Con RabbitMQ apagado, 20 pagos recibidos con 202 y acreditados al volver. Con el servicio detenido a la fuerza tras recibir otros 20, todos acreditados al reiniciar. En total, 40 pagos y 40 asientos.
+- Los logs no contienen datos personales ni secretos.

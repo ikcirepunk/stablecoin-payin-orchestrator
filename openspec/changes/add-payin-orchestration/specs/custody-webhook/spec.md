@@ -24,11 +24,24 @@ El sistema MUST validar una firma HMAC-SHA256 calculada sobre la marca de tiempo
 - **THEN** se responde 401
 
 ### Requirement: Recepción desacoplada
-El endpoint MUST guardar el evento en un inbox y responder 202 sin esperar su procesamiento.
+El endpoint MUST guardar el evento en un inbox y responder 202 sin esperar su procesamiento. Los eventos se reparten por una cola de mensajes, que no es fuente de verdad.
 
 #### Scenario: Caída durante el procesamiento
 - **WHEN** el servicio se detiene después de responder 202
 - **THEN** el evento sigue pendiente y se procesa al reiniciar
+
+#### Scenario: Cola no disponible
+- **WHEN** la cola de mensajes no responde
+- **THEN** el endpoint sigue respondiendo 202
+- **AND** los eventos se procesan cuando la cola vuelve
+
+#### Scenario: Mensaje perdido
+- **WHEN** un evento publicado no se procesa dentro del tiempo de su reserva
+- **THEN** se publica de nuevo
+
+#### Scenario: Mensaje repetido
+- **WHEN** la cola entrega dos veces el mismo evento
+- **THEN** sus efectos se aplican una sola vez
 
 #### Scenario: Evento que falla de forma repetida
 - **WHEN** un evento agota sus reintentos

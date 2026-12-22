@@ -2,7 +2,7 @@
 
 Microservicio que crea órdenes de cobro en USDC o USDT, asigna una dirección de depósito, sigue las confirmaciones en la red, acredita al comercio en un ledger de partida doble y le avisa cada cambio de estado.
 
-Java 21 · Spring Boot 4 con WebFlux funcional · PostgreSQL 17 · Arquitectura hexagonal con CQRS
+Java 21 · Spring Boot 4 con WebFlux funcional · PostgreSQL 17 · RabbitMQ 4 · Arquitectura hexagonal con CQRS
 
 ## Ejecutar
 
@@ -19,12 +19,14 @@ scripts/demo.sh
 Para desarrollar, con JDK 21:
 
 ```bash
-docker compose up -d --wait postgres
+docker compose up -d --wait postgres rabbitmq
 ./gradlew :infrastructure:bootRun --args='--spring.profiles.active=local'
 ./gradlew build               # todas las pruebas; Testcontainers necesita Docker
 ```
 
-Si los puertos están ocupados, cambia `APP_PORT`, `DB_PORT` y `DB_URL` en `.env`.
+Si los puertos están ocupados, cambia `APP_PORT`, `DB_PORT`, `DB_URL`, `RABBITMQ_PORT` o `RABBITMQ_UI_PORT` en `.env`.
+
+La consola de RabbitMQ queda en http://localhost:15672, con el usuario y la contraseña de `.env`.
 
 ### Peticiones de ejemplo
 
@@ -88,6 +90,7 @@ flowchart LR
         api[API REST: rutas funcionales]
         hook[Webhook de custodia]
         workers[Workers]
+        listener[Consumidor de eventos]
         bus[CommandBus / QueryBus]
         persistence[Persistencia: JPA y JDBC]
         custody[Adaptador de custodia]
@@ -104,16 +107,19 @@ flowchart LR
     end
 
     db[(PostgreSQL: órdenes, inbox, ledger, outbox)]
+    queue[[RabbitMQ: eventos por procesar]]
 
     merchant -->|crea y consulta| api
     provider -->|evento firmado| hook
-    api & hook & workers --> bus
+    api & hook & workers & listener --> bus
     bus --> command & query
     command --> model
     persistence & custody -. implementan sus puertos .-> model
     persistence --> db
     custody -->|pide dirección| provider
     sender -->|aviso firmado| merchant
+    workers -. publica pendientes .-> queue
+    queue --> listener
     command -. a través de un puerto .-> sender
     query -. a través de un puerto .-> persistence
 ```
@@ -131,14 +137,17 @@ sequenceDiagram
     participant C as Custodia
     participant W as Webhook
     participant DB as PostgreSQL
-    participant P as Worker de eventos
+    participant Q as RabbitMQ
+    participant P as Consumidor
     participant N as Worker de avisos
     participant M as Comercio
 
     C->>W: evento + HMAC
     W->>DB: guarda en el inbox (event_id único)
     W-->>C: 202
-    P->>DB: toma un evento (SKIP LOCKED)
+    DB->>Q: un worker reserva y publica el identificador
+    Q->>P: identificador del evento
+    P->>DB: toma el evento si sigue pendiente
     rect rgba(128, 128, 128, 0.15)
         Note over P,DB: una sola transacción
         P->>DB: estado de la orden e historial
@@ -159,6 +168,7 @@ sequenceDiagram
 | CQRS | Los commands usan el agregado; las queries leen vistas con SQL, sin cargarlo |
 | Agregado y máquina de estados | `PayinOrder` es el único que cambia su estado; toda transición no declarada falla |
 | Inbox | Responder rápido al proveedor sin perder eventos |
+| Consumidores en competencia | RabbitMQ reparte los eventos entre varios consumidores e instancias |
 | Outbox | No avisar algo que se revirtió ni perder un aviso confirmado |
 | Rutas funcionales | [ApiRoutes](src/infrastructure/src/main/java/co/tumipay/payin/infrastructure/adapter/in/web/ApiRoutes.java) es el índice del API: qué existe, quién puede usarlo y quién lo atiende |
 | Strategy | Proveedor de custodia por red y formato de dirección por red |
@@ -195,7 +205,7 @@ stateDiagram-v2
 - **Los decimales dependen de la red.** USDC usa 6 en Ethereum y 7 en Stellar. Cada cuenta del ledger es de un activo en una red, y el saldo total se expresa en la mayor escala para no perder precisión.
 - **La orden contiene sus transferencias.** Todos sus eventos compiten por una misma versión, y los duplicados, reorgs y pagos múltiples se resuelven en un solo lugar.
 - **WebFlux en los bordes, JPA y JDBC adentro.** HTTP, workers y avisos son flujos declarativos; los casos de uso siguen siendo Java sin Reactor. El acceso a datos bloquea, así que corre en hilos propios y nunca en el event loop.
-- **PostgreSQL como cola.** El inbox y el outbox evitan escribir en dos sistemas a la vez. Un broker tendría sentido cuando otros servicios necesiten estos eventos.
+- **RabbitMQ reparte, PostgreSQL recuerda.** Un evento primero se guarda y después se publica solo su identificador. Si la cola falla o pierde un mensaje, el evento sigue pendiente y se publica otra vez; si lo repite, no se procesa dos veces.
 - **Nada externo dentro de una transacción.** Ni custodia ni el webhook del comercio retienen una conexión a la base.
 - **La base repite las reglas críticas.** Rechaza asientos descuadrados, cambios al ledger y una segunda acreditación, aunque falle el código.
 
@@ -209,6 +219,7 @@ El razonamiento completo y las alternativas están en [design.md](openspec/chang
 | Misma clave y otro contenido | 422 | Comparación de la huella |
 | Otra clave con una orden del comercio ya usada | 409 | Restricción única |
 | Peticiones idénticas simultáneas | Una sola orden | La segunda espera a la primera en la clave única |
+| Mensaje repetido en RabbitMQ | Sin efecto | Solo se toman eventos pendientes |
 | Evento de custodia repetido | 202 con `duplicate: true`, sin efecto | `(provider, event_id)` único |
 | Misma transferencia en eventos distintos | Un solo pago | `(red, tx_hash, log_index)` único |
 | Confirmaciones simultáneas | Una sola acreditación | Versión de la orden e índice único por orden en el ledger |
@@ -250,7 +261,7 @@ Se configuran en la tabla `networks`. Cada orden guarda el umbral vigente al cre
 | `-Xlint:all -Werror` | Código con advertencias | `./gradlew build` |
 | Pruebas unitarias del dominio, con mínimo de 90 % de líneas y 85 % de ramas | Reglas sin verificar | `./gradlew build` |
 | BlockHound en las pruebas | Llamadas bloqueantes en el event loop | `./gradlew build` |
-| Pruebas de integración con PostgreSQL real | Diferencias con una base simulada; condiciones de carrera | `./gradlew build` |
+| Pruebas de integración con PostgreSQL y RabbitMQ reales | Diferencias con componentes simulados; condiciones de carrera | `./gradlew build` |
 | Validación de OpenSpec y OpenAPI | Documentación que no corresponde | CI |
 | gitleaks y Trivy | Secretos en el historial; dependencias vulnerables | CI |
 
@@ -276,6 +287,7 @@ Para producción faltaría el despliegue: publicar la imagen identificada por co
 
 - **Se confía en el proveedor de custodia.** Si se compromete, puede firmar pagos falsos. Se mitigaría contrastando cada acreditación con un nodo propio.
 - **No hay proceso para resolver órdenes en ON_HOLD** ni para reenviar avisos agotados; hoy requiere intervención en la base.
+- **Si RabbitMQ falla más de dos minutos**, una orden pagada a tiempo puede expirar antes de procesarse. El pago no se pierde: queda en ON_HOLD para revisión.
 - **No hay conciliación periódica.** Si el proveedor nunca envía un evento, el pago no se detecta.
 - **El saldo se suma en cada consulta.** Es exacto, pero con millones de líneas necesitará cortes periódicos.
 - **Un cambio de DNS entre la verificación y el envío** podría evadir el bloqueo de direcciones internas. En producción se complementa con reglas de red de salida.
