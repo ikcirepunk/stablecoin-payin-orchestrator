@@ -1,5 +1,9 @@
 # Se suma a la configuración principal. Son valores de prueba, no secretos.
 payin:
+  # Cada prueba cuenta las llamadas a custodia; el reintento se prueba en CustodyRouterTest.
+  custody:
+    resilience:
+      max-attempts: 1
   custody-webhook:
     secrets:
       simulated: test-only-custody-webhook-secret-0001

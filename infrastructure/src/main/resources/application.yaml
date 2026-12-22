@@ -45,6 +45,11 @@ payin:
       ETHEREUM: simulated
       POLYGON: simulated
       STELLAR: simulated
+    resilience:
+      max-attempts: 3
+      retry-delay: 200ms
+      breaker-window: 20
+      breaker-open-duration: 30s
   custody-webhook:
     tolerance: 5m
     secrets:

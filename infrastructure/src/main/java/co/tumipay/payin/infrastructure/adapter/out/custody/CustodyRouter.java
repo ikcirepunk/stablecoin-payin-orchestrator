@@ -5,6 +5,7 @@ import co.tumipay.payin.domain.custody.CustodyRejectedException;
 import co.tumipay.payin.domain.custody.CustodyUnavailableException;
 import co.tumipay.payin.domain.custody.DepositAddress;
 import co.tumipay.payin.domain.custody.DepositAddressRequest;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,7 @@ class CustodyRouter implements CustodyProvider {
     private static final Logger log = LoggerFactory.getLogger(CustodyRouter.class);
 
     private final Map<String, CustodyAdapter> adapterByNetwork = new HashMap<>();
+    private final Map<String, ResilientCall> callByProvider = new HashMap<>();
 
     CustodyRouter(List<CustodyAdapter> adapters, CustodyProperties properties) {
         Map<String, CustodyAdapter> byName =
@@ -31,6 +33,7 @@ class CustodyRouter implements CustodyProvider {
                 throw new IllegalStateException("Unknown custody provider '" + provider + "' for network " + network);
             }
             adapterByNetwork.put(network, adapter);
+            callByProvider.computeIfAbsent(provider, name -> new ResilientCall(name, properties.resilience()));
         });
     }
 
@@ -42,13 +45,16 @@ class CustodyRouter implements CustodyProvider {
             if (adapter == null) {
                 throw new IllegalStateException("No custody provider configured for network " + network);
             }
-            return adapter.createDepositAddress(request);
+            return callByProvider.get(adapter.name()).execute(() -> adapter.createDepositAddress(request));
         } catch (CustodyRejectedException e) {
             logFailure(request, "Custody rejected the deposit address request", e);
             throw e;
         } catch (CustodyUnavailableException e) {
             logFailure(request, "Custody is unavailable", e);
             throw e;
+        } catch (CallNotPermittedException e) {
+            logFailure(request, "Custody calls are paused after repeated failures", e);
+            throw new CustodyUnavailableException("Custody calls are paused", e);
         } catch (RuntimeException e) {
             logFailure(request, "Custody failed unexpectedly", e);
             throw new CustodyUnavailableException("Custody failed unexpectedly", e);
