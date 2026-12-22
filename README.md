@@ -61,6 +61,15 @@ curl http://localhost:8080/v1/balances/USDC -H "X-Api-Key: $API_KEY"
 scripts/custody-event.sh TRANSFER_DETECTED <deposit_address> 64
 ```
 
+### Consultar la red directamente
+
+```bash
+scripts/onchain.sh                          # una transferencia real de USDC de prueba en Ethereum Sepolia
+scripts/onchain.sh POLYGON_AMOY <tx_hash>
+```
+
+Lee el recibo con web3j y devuelve el bloque, las confirmaciones y las transferencias ERC-20. Es solo lectura: no usa llaves ni mueve fondos. Los nodos son públicos y se cambian con `SEPOLIA_RPC_URL` y `AMOY_RPC_URL`.
+
 ### Firma HMAC
 
 El webhook de custodia exige `X-Timestamp` (segundos epoch) y `X-Signature`. La firma cubre `<timestamp>.<cuerpo exacto>`:
@@ -95,6 +104,7 @@ flowchart LR
         persistence[Persistencia: JPA y JDBC]
         custody[Adaptador de custodia]
         sender[Envío de avisos]
+        reader[Lectura on-chain: web3j]
     end
 
     subgraph application
@@ -108,6 +118,7 @@ flowchart LR
 
     db[(PostgreSQL: órdenes, inbox, ledger, outbox)]
     queue[[RabbitMQ: eventos por procesar]]
+    chain([Redes de prueba: Sepolia y Amoy])
 
     merchant -->|crea y consulta| api
     provider -->|evento firmado| hook
@@ -121,7 +132,8 @@ flowchart LR
     workers -. publica pendientes .-> queue
     queue --> listener
     command -. a través de un puerto .-> sender
-    query -. a través de un puerto .-> persistence
+    query -. a través de un puerto .-> persistence & reader
+    reader -->|consulta recibos| chain
 ```
 
 | Módulo | Contiene | Depende de |
@@ -285,7 +297,7 @@ Para producción faltaría el despliegue: publicar la imagen identificada por co
 
 ## Riesgos y límites conocidos
 
-- **Se confía en el proveedor de custodia.** Si se compromete, puede firmar pagos falsos. Se mitigaría contrastando cada acreditación con un nodo propio.
+- **Se confía en el proveedor de custodia.** Si se compromete, puede firmar pagos falsos. La lectura on-chain permite comprobar un pago a mano; en producción se compararía con la red antes de cada acreditación.
 - **No hay proceso para resolver órdenes en ON_HOLD** ni para reenviar avisos agotados; hoy requiere intervención en la base.
 - **Si RabbitMQ falla más de dos minutos**, una orden pagada a tiempo puede expirar antes de procesarse. El pago no se pierde: queda en ON_HOLD para revisión.
 - **No hay conciliación periódica.** Si el proveedor nunca envía un evento, el pago no se detecta.

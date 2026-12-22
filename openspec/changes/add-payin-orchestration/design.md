@@ -52,6 +52,11 @@ El secreto de firma de cada comercio es un HMAC de su identificador con un secre
 ### Resiliencia ante custodia
 Tres intentos con espera exponencial y un circuit breaker por proveedor. Reintentar es seguro porque la orden viaja como clave de idempotencia. Un adaptador real debe definir además sus propios límites de tiempo.
 
+### Lectura on-chain separada de la acreditación
+Un adaptador con web3j consulta el recibo de una transacción y sus confirmaciones en Sepolia o Amoy. Es una query con su propio puerto: no firma, no envía y no cambia órdenes. Si el nodo falla, los pagos siguen.
+
+No decide acreditaciones porque la custodia es simulada: sus transacciones no existen en ninguna red. Con un proveedor real, el paso siguiente es comparar cada pago con la red antes de acreditarlo, fuera de la transacción de base de datos.
+
 ### Reglas críticas también en la base
 El dominio valida primero. La base repite lo que no puede fallar: unicidad, asientos balanceados e inmutabilidad.
 
@@ -73,7 +78,7 @@ El costo es que la base sigue siendo el límite de rendimiento: WebFlux evita re
 Son valores iniciales; se cambian en la tabla `networks`.
 
 ## Risks / Trade-offs
-- **Un proveedor comprometido puede firmar eventos falsos** → la lectura on-chain con web3j permitiría contrastarlos.
+- **Un proveedor comprometido puede firmar eventos falsos** → la lectura on-chain ya permite contrastarlos a mano; falta hacerlo antes de cada acreditación.
 - **Reorg más profundo que el umbral** → asiento de reverso y ON_HOLD; el saldo puede quedar negativo si el comercio ya lo usó.
 - **Los datos del pagador se comparten entre órdenes del mismo comercio** → una corrección de nombre o correo se refleja en órdenes anteriores.
 - **RabbitMQ caído más de dos minutos** (el margen de expiración) → una orden pagada a tiempo puede expirar antes de procesar su evento; el pago no se pierde, pero queda en ON_HOLD para revisión.

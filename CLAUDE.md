@@ -23,6 +23,7 @@ Los módulos están en `src/`.
 - Los estados solo cambian con métodos de `PayinOrder`. Sin setters de estado.
 - El ledger solo recibe inserciones. Las correcciones son asientos de reverso.
 - RabbitMQ no es fuente de verdad: un mensaje perdido o repetido no puede cambiar el resultado. Solo viaja el identificador del evento.
+- La lectura on-chain es de solo lectura: prohibido firmar, enviar transacciones o manejar llaves privadas.
 - Ninguna llamada externa dentro de una transacción de base de datos.
 - La idempotencia se apoya en restricciones únicas de la base, no en una lectura previa.
 - Logs sin secretos ni datos personales (documento, nombre, correo, API key).

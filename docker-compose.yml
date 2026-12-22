@@ -49,6 +49,8 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SEPOLIA_RPC_URL: ${SEPOLIA_RPC_URL:-https://ethereum-sepolia-rpc.publicnode.com}
+      AMOY_RPC_URL: ${AMOY_RPC_URL:-https://polygon-amoy-bor-rpc.publicnode.com}
       PAYIN_DEMO_API_KEY: ${PAYIN_DEMO_API_KEY:?falta en .env}
       CUSTODY_WEBHOOK_SECRET: ${CUSTODY_WEBHOOK_SECRET:?falta en .env}
       NOTIFICATION_SIGNING_SECRET: ${NOTIFICATION_SIGNING_SECRET:?falta en .env}

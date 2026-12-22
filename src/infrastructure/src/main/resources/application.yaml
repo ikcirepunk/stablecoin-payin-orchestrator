@@ -84,6 +84,12 @@ payin:
     max-delay: 1h
     max-attempts: 12
   notification-lease: 60s
+  # Solo lectura y solo redes de prueba. Los nodos públicos no necesitan clave.
+  onchain:
+    timeout: 8s
+    rpc-urls:
+      "[ETHEREUM_SEPOLIA]": ${SEPOLIA_RPC_URL:https://ethereum-sepolia-rpc.publicnode.com}
+      "[POLYGON_AMOY]": ${AMOY_RPC_URL:https://polygon-amoy-bor-rpc.publicnode.com}
   workers:
     enabled: true
     concurrency: 4

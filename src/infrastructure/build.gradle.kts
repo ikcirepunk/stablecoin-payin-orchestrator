@@ -16,6 +16,10 @@ dependencies {
     implementation("io.micrometer:context-propagation")
     implementation(libs.resilience4j.circuitbreaker)
     implementation(libs.resilience4j.retry)
+    implementation(libs.web3j) {
+        // Solo sirve para firmar con AWS, y este servicio no firma.
+        exclude(group = "software.amazon.awssdk")
+    }
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webflux-test")

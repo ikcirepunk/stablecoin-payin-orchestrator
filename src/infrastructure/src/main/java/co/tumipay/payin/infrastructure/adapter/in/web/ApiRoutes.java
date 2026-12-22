@@ -18,17 +18,20 @@ class ApiRoutes {
     private static final String PAYINS = "/v1/payins";
     private static final String PAYIN = "/v1/payins/{payin_id}";
     private static final String BALANCE = "/v1/balances/{asset}";
+    private static final String ONCHAIN_TRANSACTION = "/v1/onchain/{network}/transactions/{tx_hash}";
     private static final String CUSTODY_EVENTS = "/v1/webhooks/custody/{provider}";
 
     @Bean
     RouterFunction<ServerResponse> api(
-            MerchantAccess merchant, PayinHandler payins, BalanceHandler balances, CustodyWebhookHandler custody) {
+            MerchantAccess merchant, PayinHandler payins, BalanceHandler balances, OnChainHandler onChain,
+            CustodyWebhookHandler custody) {
         return route()
                 .POST(PAYINS, merchant.only(payins::create))
                 .GET(PAYIN, merchant.only(payins::get))
                 .GET(BALANCE, merchant.only(balances::get))
+                .GET(ONCHAIN_TRANSACTION, merchant.only(onChain::get))
                 .POST(CUSTODY_EVENTS, custody::receive)
-                .route(anyOf(PAYINS, PAYIN, BALANCE, CUSTODY_EVENTS), request -> methodNotAllowed())
+                .route(anyOf(PAYINS, PAYIN, BALANCE, ONCHAIN_TRANSACTION, CUSTODY_EVENTS), request -> methodNotAllowed())
                 .build();
     }
 

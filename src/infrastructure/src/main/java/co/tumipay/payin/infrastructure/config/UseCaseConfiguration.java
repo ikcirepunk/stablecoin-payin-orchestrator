@@ -15,6 +15,8 @@ import co.tumipay.payin.application.command.notifymerchant.NotificationOutbox;
 import co.tumipay.payin.application.command.notifymerchant.NotificationSender;
 import co.tumipay.payin.application.query.getbalance.BalanceReadRepository;
 import co.tumipay.payin.application.query.getbalance.GetBalanceHandler;
+import co.tumipay.payin.application.query.getonchaintransaction.GetOnChainTransactionHandler;
+import co.tumipay.payin.application.query.getonchaintransaction.OnChainReader;
 import co.tumipay.payin.application.query.getpayin.GetPayinHandler;
 import co.tumipay.payin.application.query.getpayin.PayinReadRepository;
 import co.tumipay.payin.application.shared.TransactionRunner;
@@ -93,6 +95,11 @@ class UseCaseConfiguration {
     @Bean
     GetBalanceHandler getBalanceHandler(BalanceReadRepository balances) {
         return new GetBalanceHandler(balances);
+    }
+
+    @Bean
+    GetOnChainTransactionHandler getOnChainTransactionHandler(OnChainReader reader) {
+        return new GetOnChainTransactionHandler(reader);
     }
 
     @Bean

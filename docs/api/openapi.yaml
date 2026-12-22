@@ -24,12 +24,15 @@ info:
     | 300 | 404 | La orden no existe |
     | 301 | 404 | El recurso no existe |
     | 302 | 404 | El activo no existe |
+    | 303 | 404 | La red no tiene consulta on-chain |
+    | 304 | 404 | La transacción no existe o aún no está en un bloque |
     | 400 | 409 | El identificador de orden del comercio ya fue usado |
     | 401 | 422 | `Idempotency-Key` ya usada con otro contenido |
     | 402 | 409 | Otra operación modificó la orden; se puede reintentar |
     | 403 | 409 | Transición de estado no permitida |
     | 410 | 422 | El activo no está disponible en esa red |
     | 900 | 500 | Error interno |
+    | 910 | 503 | El nodo de la red no respondió; se puede reintentar |
 servers:
   - url: http://localhost:8080
 security:
@@ -37,6 +40,7 @@ security:
 tags:
   - name: Pay-ins
   - name: Balances
+  - name: On-chain
   - name: Custody
 paths:
   /v1/payins:
@@ -162,6 +166,45 @@ paths:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
               example: { code: '302', message: Asset not found, data: null }
         '500': { $ref: '#/components/responses/InternalError' }
+  /v1/onchain/{network}/transactions/{tx_hash}:
+    get:
+      tags: [On-chain]
+      operationId: getOnChainTransaction
+      summary: Consulta una transacción directamente en la red
+      description: |
+        Lee el recibo en un nodo de una red de prueba, sin pasar por el proveedor de custodia, y devuelve sus
+        transferencias ERC-20. No cambia ninguna orden.
+      parameters:
+        - name: network
+          in: path
+          required: true
+          schema: { type: string, enum: [ETHEREUM_SEPOLIA, POLYGON_AMOY] }
+        - name: tx_hash
+          in: path
+          required: true
+          schema: { type: string, pattern: '^0x[0-9a-fA-F]{64}$' }
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Transacción incluida en un bloque
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OnChainTransactionResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: La red no se puede consultar, o la transacción no está en un bloque
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { code: '304', message: Transaction not found or not yet in a block, data: null }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503':
+          description: El nodo de la red no respondió
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { code: '910', message: Blockchain node is not available, data: null }
   /v1/webhooks/custody/{provider}:
     post:
       tags: [Custody]
@@ -395,6 +438,37 @@ components:
         code: { type: string, example: '000' }
         message: { type: string, example: Successful operation }
         data: { $ref: '#/components/schemas/Balance' }
+    OnChainTransactionResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: string, example: '000' }
+        message: { type: string, example: Successful operation }
+        data: { $ref: '#/components/schemas/OnChainTransaction' }
+    OnChainTransaction:
+      type: object
+      required: [network, tx_hash, status, block_number, confirmations, transfers]
+      properties:
+        network: { type: string, example: ETHEREUM_SEPOLIA }
+        tx_hash: { type: string, example: '0xe951837f5203f2fa18f236652bd6e87a8b716b5e0470a1f0f4694d391c1de422' }
+        status:
+          type: string
+          enum: [SUCCEEDED, REVERTED]
+          description: REVERTED indica que el contrato la rechazó y no movió dinero
+        block_number: { type: integer, format: int64, example: 12392402 }
+        confirmations: { type: integer, format: int64, minimum: 1, example: 300 }
+        transfers:
+          type: array
+          description: Eventos Transfer de tokens ERC-20
+          items:
+            type: object
+            required: [log_index, contract, from_address, to_address, amount]
+            properties:
+              log_index: { type: integer, example: 287 }
+              contract: { type: string, example: '0x1c7d4b196cb0c7b01d743fbc6116a902379c7238' }
+              from_address: { type: string, example: '0xd3c5967d94d79f17bdc493401c33f7e8897c5f81' }
+              to_address: { type: string, example: '0x000000000000000000000000000000000000dead' }
+              amount: { type: string, example: '500000', description: En unidades mínimas del token }
     CustodyEvent:
       type: object
       required: [event_id, event_type, network, tx_hash, log_index, from_address, to_address, asset, amount, block_number, confirmations, occurred_at]
