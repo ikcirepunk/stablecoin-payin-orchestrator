@@ -1,0 +1,13 @@
+package co.tumipay.payin.domain.payin;
+
+public enum StatusReason {
+    UNDERPAID,
+    OVERPAID,
+    LATE_PAYMENT,
+    MULTIPLE_TRANSFERS,
+    TRANSFER_REORGED,
+    REORG_AFTER_SETTLEMENT,
+    DEPOSIT_ADDRESS_UNAVAILABLE,
+    CUSTODY_REJECTED,
+    UNRECOVERABLE_ERROR
+}

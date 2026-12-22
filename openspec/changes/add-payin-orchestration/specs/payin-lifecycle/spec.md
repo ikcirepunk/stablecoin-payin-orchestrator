@@ -129,3 +129,9 @@ El sistema MUST NOT sumar transferencias de forma automática. Cada una se regis
 - **GIVEN** una orden en ON_HOLD
 - **WHEN** llega otra transferencia
 - **THEN** se registra sin asignar y el motivo original no cambia
+
+#### Scenario: Reorg con otra transferencia vigente
+- **GIVEN** una orden en ON_HOLD por MULTIPLE_TRANSFERS
+- **WHEN** una de las transferencias es revertida y otra sigue vigente
+- **THEN** la orden permanece en ON_HOLD, porque el sistema no elige un pago por su cuenta
+- **AND** vuelve a AWAITING_PAYMENT solo si todas son revertidas

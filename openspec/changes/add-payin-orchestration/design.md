@@ -50,3 +50,4 @@ Son valores iniciales; se cambian en la tabla `networks`.
 - **Reorg más profundo que el umbral** → asiento de reverso y ON_HOLD; el saldo puede quedar negativo si el comercio ya lo usó.
 - **Los datos del pagador se comparten entre órdenes del mismo comercio** → una corrección de nombre o correo se refleja en órdenes anteriores.
 - **Stellar no tiene log_index** → se usa el índice de la operación dentro de la transacción.
+- **Si CONFIRMATIONS_UPDATED llega primero y su fecha es posterior al vencimiento**, un pago hecho a tiempo queda en ON_HOLD por LATE_PAYMENT → es el lado seguro: se revisa, no se pierde ni se acredita de más.
