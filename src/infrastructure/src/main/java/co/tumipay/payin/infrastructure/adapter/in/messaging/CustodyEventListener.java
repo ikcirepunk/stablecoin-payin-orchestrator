@@ -1,37 +1,36 @@
-package co.tumipay.payin.infrastructure.adapter.in.worker;
+package co.tumipay.payin.infrastructure.adapter.in.messaging;
 
 import co.tumipay.payin.application.command.custodyevent.ProcessCustodyEventCommand;
 import co.tumipay.payin.application.command.custodyevent.ProcessedCustodyEvent;
-import co.tumipay.payin.infrastructure.bus.ReactiveBus;
+import co.tumipay.payin.application.shared.CommandBus;
+import co.tumipay.payin.infrastructure.messaging.CustodyEventsQueue;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
+/**
+ * Procesa los eventos que llegan por la cola, en hilos propios de RabbitMQ y no en el event loop.
+ * Si algo falla, el mensaje se descarta: el evento sigue pendiente en el inbox y se publica de nuevo.
+ */
 @Component
-class CustodyEventWorker {
+class CustodyEventListener {
 
-    private static final Logger log = LoggerFactory.getLogger(CustodyEventWorker.class);
+    private static final Logger log = LoggerFactory.getLogger(CustodyEventListener.class);
 
-    private final ReactiveBus bus;
-    private final WorkerProperties properties;
+    private final CommandBus commands;
 
-    CustodyEventWorker(ReactiveBus bus, WorkerProperties properties) {
-        this.bus = bus;
-        this.properties = properties;
+    CustodyEventListener(CommandBus commands) {
+        this.commands = commands;
     }
 
-    @Scheduled(fixedDelayString = "${payin.workers.poll-interval}")
-    Flux<ProcessedCustodyEvent> processPendingEvents() {
-        return Drain.inParallel(properties.concurrency(), processNext())
-                .doOnNext(CustodyEventWorker::log);
-    }
-
-    private Mono<ProcessedCustodyEvent> processNext() {
-        return bus.send(new ProcessCustodyEventCommand()).flatMap(Mono::justOrEmpty);
+    @RabbitListener(
+            id = CustodyEventsQueue.NAME, queues = CustodyEventsQueue.NAME,
+            concurrency = "${payin.workers.concurrency}", autoStartup = "${payin.workers.enabled}")
+    void process(String eventId) {
+        commands.send(new ProcessCustodyEventCommand(UUID.fromString(eventId))).ifPresent(CustodyEventListener::log);
     }
 
     private static void log(ProcessedCustodyEvent event) {

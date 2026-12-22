@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -62,17 +63,33 @@ class JdbcCustodyEventInbox implements CustodyEventInbox {
                 .update() == 1;
     }
 
-    /** SKIP LOCKED reparte los eventos entre varios procesos sin que se esperen. */
+    /** SKIP LOCKED reparte los eventos entre varias instancias sin que se esperen. */
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public Optional<ClaimedEvent> claimNext(Instant now) {
+    public List<ReservedEvent> reserveDue(Instant now, Instant reservedUntil, int limit) {
         return jdbc.sql("""
-                        SELECT * FROM custody_events
-                         WHERE status = 'PENDING' AND next_attempt_at <= :now
-                         ORDER BY next_attempt_at, id
-                         LIMIT 1 FOR UPDATE SKIP LOCKED
+                        UPDATE custody_events SET next_attempt_at = :until
+                         WHERE id IN (
+                               SELECT id FROM custody_events
+                                WHERE status = 'PENDING' AND next_attempt_at <= :now
+                                ORDER BY next_attempt_at, id
+                                LIMIT :limit FOR UPDATE SKIP LOCKED)
+                        RETURNING id, correlation_id
                         """)
+                .param("until", reservedUntil.atOffset(ZoneOffset.UTC))
                 .param("now", now.atOffset(ZoneOffset.UTC))
+                .param("limit", limit)
+                .query((row, index) -> new ReservedEvent(
+                        row.getObject("id", UUID.class), row.getString("correlation_id")))
+                .list();
+    }
+
+    /** SKIP LOCKED: si el mismo mensaje llega dos veces, el segundo no espera ni repite el trabajo. */
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<ClaimedEvent> claim(UUID id) {
+        return jdbc.sql("SELECT * FROM custody_events WHERE id = :id AND status = 'PENDING' FOR UPDATE SKIP LOCKED")
+                .param("id", id)
                 .query(JdbcCustodyEventInbox::toClaimedEvent)
                 .optional();
     }
@@ -104,6 +121,15 @@ class JdbcCustodyEventInbox implements CustodyEventInbox {
     @Transactional(propagation = Propagation.MANDATORY)
     public void markFailed(ClaimedEvent event, String error, Instant now) {
         close(event, "FAILED", event.attempts() + 1, error, now);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void release(ClaimedEvent event, Instant now) {
+        jdbc.sql("UPDATE custody_events SET next_attempt_at = :now WHERE id = :id AND status = 'PENDING'")
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .param("id", event.id())
+                .update();
     }
 
     @Override

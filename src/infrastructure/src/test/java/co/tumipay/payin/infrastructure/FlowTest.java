@@ -8,9 +8,9 @@ import co.tumipay.payin.application.shared.CommandBus;
 import co.tumipay.payin.infrastructure.security.HmacSignature;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -132,13 +132,22 @@ public abstract class FlowTest extends IntegrationTest {
         return processPending();
     }
 
+    /** Sin pasar por la cola, para que cada prueba controle el orden. La cola se prueba en EventQueueTest. */
     protected List<ProcessedCustodyEvent> processPending() {
         List<ProcessedCustodyEvent> results = new ArrayList<>();
-        Optional<ProcessedCustodyEvent> next;
-        while ((next = commands.send(new ProcessCustodyEventCommand())).isPresent()) {
-            results.add(next.get());
+        List<UUID> pending;
+        while (!(pending = pendingEvents()).isEmpty()) {
+            pending.forEach(id -> commands.send(new ProcessCustodyEventCommand(id)).ifPresent(results::add));
         }
         return results;
+    }
+
+    private List<UUID> pendingEvents() {
+        return jdbc.sql("""
+                        SELECT id FROM custody_events WHERE status = 'PENDING' AND next_attempt_at <= :now
+                         ORDER BY next_attempt_at, id
+                        """)
+                .param("now", Instant.now().atOffset(ZoneOffset.UTC)).query(UUID.class).list();
     }
 
     protected JsonNode detail(Order order) {

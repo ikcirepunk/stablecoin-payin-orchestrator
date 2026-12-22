@@ -11,6 +11,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-rabbitmq")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("io.micrometer:context-propagation")
     implementation(libs.resilience4j.circuitbreaker)
@@ -21,6 +22,7 @@ dependencies {
     testRuntimeOnly(libs.blockhound)
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("org.testcontainers:testcontainers-rabbitmq")
     testImplementation(libs.archunit)
 }
 

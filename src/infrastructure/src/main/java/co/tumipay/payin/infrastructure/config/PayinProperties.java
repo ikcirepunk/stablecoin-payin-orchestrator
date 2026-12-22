@@ -5,7 +5,9 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties("payin")
-record PayinProperties(Expiration expiration, Retry eventRetry, Retry notificationRetry, Duration notificationLease) {
+record PayinProperties(
+        Expiration expiration, Retry eventRetry, Duration eventLease, Retry notificationRetry,
+        Duration notificationLease) {
 
     record Expiration(Duration defaultDuration, Duration maxDuration, Duration grace) {
     }

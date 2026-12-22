@@ -11,6 +11,17 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+    connection-timeout: 3s
+    listener:
+      simple:
+        # Un mensaje que falla no vuelve a la cola: el inbox decide cuándo reintentar.
+        default-requeue-rejected: false
+        prefetch: 10
   jpa:
     open-in-view: false
     hibernate:
@@ -61,6 +72,8 @@ payin:
     initial-delay: 1s
     max-delay: 5m
     max-attempts: 8
+  # Tiempo que tiene un evento publicado para procesarse antes de publicarse otra vez.
+  event-lease: 60s
   notifications:
     signing-secret: ${NOTIFICATION_SIGNING_SECRET}
     connect-timeout: 3s

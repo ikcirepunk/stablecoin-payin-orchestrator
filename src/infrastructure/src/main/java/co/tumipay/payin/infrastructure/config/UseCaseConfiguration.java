@@ -5,6 +5,8 @@ import co.tumipay.payin.application.command.createpayin.DepositAddressAssigner;
 import co.tumipay.payin.application.command.createpayin.ExpirationPolicy;
 import co.tumipay.payin.application.command.createpayin.IdempotencyStore;
 import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox;
+import co.tumipay.payin.application.command.custodyevent.CustodyEventQueue;
+import co.tumipay.payin.application.command.custodyevent.DispatchCustodyEventsHandler;
 import co.tumipay.payin.application.command.custodyevent.ProcessCustodyEventHandler;
 import co.tumipay.payin.application.command.custodyevent.ReceiveCustodyEventHandler;
 import co.tumipay.payin.application.command.expirepayins.ExpirePayinsHandler;
@@ -56,6 +58,13 @@ class UseCaseConfiguration {
     @Bean
     ReceiveCustodyEventHandler receiveCustodyEventHandler(CustodyEventInbox inbox, Clock clock) {
         return new ReceiveCustodyEventHandler(inbox, clock);
+    }
+
+    @Bean
+    DispatchCustodyEventsHandler dispatchCustodyEventsHandler(
+            CustodyEventInbox inbox, CustodyEventQueue queue, TransactionRunner transactions,
+            PayinProperties properties, Clock clock) {
+        return new DispatchCustodyEventsHandler(inbox, queue, transactions, properties.eventLease(), clock);
     }
 
     @Bean

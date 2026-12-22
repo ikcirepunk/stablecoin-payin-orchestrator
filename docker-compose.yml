@@ -15,16 +15,40 @@ services:
       timeout: 3s
       retries: 30
 
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    # Un nombre fijo: RabbitMQ guarda sus datos bajo el nombre del equipo.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?falta en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?falta en .env}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
   app:
     build: .
     depends_on:
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: local
       DB_URL: jdbc:postgresql://postgres:5432/payin
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       PAYIN_DEMO_API_KEY: ${PAYIN_DEMO_API_KEY:?falta en .env}
       CUSTODY_WEBHOOK_SECRET: ${CUSTODY_WEBHOOK_SECRET:?falta en .env}
       NOTIFICATION_SIGNING_SECRET: ${NOTIFICATION_SIGNING_SECRET:?falta en .env}
@@ -45,3 +69,4 @@ services:
 
 volumes:
   postgres-data:
+  rabbitmq-data:

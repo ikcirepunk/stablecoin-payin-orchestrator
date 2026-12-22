@@ -61,7 +61,7 @@ public final class ProcessCustodyEventHandler
         AtomicReference<ClaimedEvent> current = new AtomicReference<>();
         try {
             return transactions.inTransaction(() -> {
-                Optional<ClaimedEvent> claimed = inbox.claimNext(clock.instant());
+                Optional<ClaimedEvent> claimed = inbox.claim(command.eventId());
                 claimed.ifPresent(current::set);
                 return claimed.map(event -> apply(event, clock.instant()));
             });
@@ -136,6 +136,10 @@ public final class ProcessCustodyEventHandler
     /** La transacción del intento ya se revirtió, así que el resultado se guarda en otra. */
     private ProcessedCustodyEvent recover(ClaimedEvent claimed, RuntimeException error) {
         if (error instanceof DomainException domain && domain.code() == ErrorCode.CONCURRENT_MODIFICATION) {
+            transactions.inTransaction(() -> {
+                inbox.release(claimed, clock.instant());
+                return null;
+            });
             return ProcessedCustodyEvent.of(claimed, null, Outcome.CONTENDED, null);
         }
         String detail = error.getClass().getSimpleName() + ": " + error.getMessage();
