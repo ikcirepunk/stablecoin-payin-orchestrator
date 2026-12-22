@@ -24,3 +24,27 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 - OpenSpec CLI en modo estricto.
 - Un import de Spring en `domain` no compila (probado en una copia temporal).
 - Arranque siguiendo el README, con creación, repetición, conflicto y consulta por `curl`. Los logs no contienen datos personales ni la API key.
+
+## 2026-12-22 · Eventos, acreditación, saldo, notificaciones y entrega
+
+**Decisión de Erick:** el orden de trabajo: webhook y procesamiento, acreditación, expiración y saldo, notificaciones y, al final, documentos y Docker.
+
+**Generó el agente:** el webhook con HMAC y su inbox, el procesamiento con acreditación y reverso, la expiración, el saldo, el outbox, la resiliencia ante custodia, Docker, el flujo de CI, los scripts y las pruebas.
+
+**Errores del agente detectados y corregidos durante el trabajo:**
+
+| Error | Cómo se detectó | Corrección |
+|---|---|---|
+| Pruebas inestables: programaban reintentos con el reloj de PostgreSQL y el servicio usa el de la aplicación | Una corrida falló al medir tiempos; se reprodujo con dos suites a la vez | Las pruebas ya no dependen de que ambos relojes coincidan; seis corridas bajo la misma carga, sin fallos |
+| Una coma sin comillas dejaba inválido un esquema del contrato OpenAPI | Validador de OpenAPI | Se corrigió y la validación quedó en CI |
+| Constantes `double` en la configuración del reintento | Regla de ArchUnit | Se usan los valores predeterminados de la librería |
+| El dominio tenía 83 % de líneas cubiertas, sin pruebas de una transacción que cambia de bloque | Umbral de cobertura nuevo | Se agregaron pruebas de ese caso y de las invariantes; el umbral no se bajó |
+| La imagen base tenía vulnerabilidades con corrección publicada | Trivy | La imagen aplica las actualizaciones de seguridad al construirse |
+
+**Correcciones de Erick:** _pendiente de completar tras su revisión._
+
+**Validación:**
+- `./gradlew build`, incluidas las pruebas de concurrencia de creación, acreditación, expiración y entrega de avisos.
+- OpenSpec CLI en modo estricto y validador de OpenAPI.
+- `docker compose up` y `scripts/demo.sh` de principio a fin. Los logs no contienen datos personales ni secretos.
+- gitleaks sobre todo el historial y Trivy sobre la imagen.

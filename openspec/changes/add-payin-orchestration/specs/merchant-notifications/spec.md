@@ -35,6 +35,7 @@ Cada notificación MUST incluir un identificador estable y una firma HMAC-SHA256
 - **THEN** su número de secuencia, creciente dentro de la orden, permite ignorarlo
 
 #### Scenario: Secreto por comercio
+- **WHEN** se firma una notificación
 - **THEN** cada comercio verifica con un secreto propio, que no sirve para firmar avisos a otro
 
 ### Requirement: Destino seguro

@@ -26,4 +26,4 @@
 
 ## 5. Notificaciones y entrega
 - [x] 5.1 Outbox con reintentos, backoff y firma
-- [ ] 5.2 Imagen Docker, integración continua y ejemplos con HMAC
+- [x] 5.2 Imagen Docker, integración continua y ejemplos con HMAC

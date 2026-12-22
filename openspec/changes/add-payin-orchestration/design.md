@@ -29,6 +29,21 @@ El webhook inserta y responde. Un worker toma eventos con `FOR UPDATE SKIP LOCKE
 
 El identificador de la orden viaja a custodia como clave de idempotencia.
 
+### Acreditar en la misma transacción que confirma
+El evento que completa las confirmaciones cambia la orden, escribe el asiento, guarda el aviso y se marca como procesado en una sola transacción. Separar la confirmación de la acreditación dejaría órdenes en CONFIRMED sin saldo si el proceso muere en medio. Si dos eventos de la orden coinciden, pierde el que guarda después: se revierte completo y se procesa de nuevo.
+
+### El repositorio escribe el outbox
+El aviso se crea donde se guarda el historial. Hacerlo en cada caso de uso permitiría olvidar uno; el costo es que esa regla vive en infrastructure.
+
+### Entrega de avisos con reserva
+Un worker reserva el aviso, lo envía sin transacción abierta y registra el resultado. Si muere, otro lo toma al vencer la reserva. Por eso la entrega es al menos una vez, con un identificador estable para descartar repetidos.
+
+### Secreto por comercio derivado
+El secreto de firma de cada comercio es un HMAC de su identificador con un secreto maestro. Evita guardar secretos en la base; a cambio, rotar el maestro cambia el de todos.
+
+### Resiliencia ante custodia
+Tres intentos con espera exponencial y un circuit breaker por proveedor. Reintentar es seguro porque la orden viaja como clave de idempotencia. Un adaptador real debe definir además sus propios límites de tiempo.
+
 ### Reglas críticas también en la base
 El dominio valida primero. La base repite lo que no puede fallar: unicidad, asientos balanceados e inmutabilidad.
 
