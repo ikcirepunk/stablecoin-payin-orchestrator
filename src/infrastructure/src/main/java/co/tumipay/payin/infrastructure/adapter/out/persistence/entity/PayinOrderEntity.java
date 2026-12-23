@@ -1,12 +1,12 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence.entity;
 
-import co.tumipay.payin.domain.custody.DepositAddress;
-import co.tumipay.payin.domain.onchain.OnChainTransfer;
-import co.tumipay.payin.domain.onchain.TransferKey;
-import co.tumipay.payin.domain.payin.PayinDetails;
-import co.tumipay.payin.domain.payin.PayinOrder;
-import co.tumipay.payin.domain.payin.PayinStatus;
-import co.tumipay.payin.domain.payin.StatusReason;
+import co.tumipay.payin.domain.custody.model.DepositAddress;
+import co.tumipay.payin.domain.onchain.model.OnChainTransfer;
+import co.tumipay.payin.domain.onchain.model.TransferKey;
+import co.tumipay.payin.domain.payin.enums.PayinStatus;
+import co.tumipay.payin.domain.payin.enums.StatusReason;
+import co.tumipay.payin.domain.payin.model.PayinDetails;
+import co.tumipay.payin.domain.payin.model.PayinOrder;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;

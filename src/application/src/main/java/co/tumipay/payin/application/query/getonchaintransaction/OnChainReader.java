@@ -1,6 +1,6 @@
 package co.tumipay.payin.application.query.getonchaintransaction;
 
-import co.tumipay.payin.domain.asset.NetworkCode;
+import co.tumipay.payin.domain.asset.model.NetworkCode;
 import java.util.Optional;
 
 /** Lectura directa de la red. No firma ni envía transacciones. */

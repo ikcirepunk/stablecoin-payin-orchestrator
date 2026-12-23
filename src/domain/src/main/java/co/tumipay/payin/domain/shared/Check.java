@@ -1,5 +1,6 @@
 package co.tumipay.payin.domain.shared;
 
+import co.tumipay.payin.domain.shared.exception.InvalidValueException;
 import java.util.regex.Pattern;
 
 public final class Check {

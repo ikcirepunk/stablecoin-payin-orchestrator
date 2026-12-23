@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
-import co.tumipay.payin.domain.payin.PayinOrder;
-import co.tumipay.payin.domain.payin.StatusChange;
+import co.tumipay.payin.domain.payin.model.PayinOrder;
+import co.tumipay.payin.domain.payin.model.StatusChange;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;

@@ -26,6 +26,16 @@ class ArchitectureTest {
     }
 
     @Test
+    void eachKindOfDomainTypeHasItsPackage() {
+        classes().that().resideInAPackage(ROOT + ".domain..").and().areTopLevelClasses().and().areEnums()
+                .should().resideInAPackage("..enums").check(CODE);
+        classes().that().resideInAPackage(ROOT + ".domain..").and().areTopLevelClasses().and().areInterfaces()
+                .should().resideInAPackage("..port").check(CODE);
+        classes().that().resideInAPackage(ROOT + ".domain..").and().areAssignableTo(RuntimeException.class)
+                .should().resideInAPackage("..exception").check(CODE);
+    }
+
+    @Test
     void theApplicationDependsOnlyOnTheDomain() {
         classes().that().resideInAPackage(ROOT + ".application..")
                 .should().onlyDependOnClassesThat()

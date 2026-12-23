@@ -2,7 +2,7 @@ package co.tumipay.payin.infrastructure.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

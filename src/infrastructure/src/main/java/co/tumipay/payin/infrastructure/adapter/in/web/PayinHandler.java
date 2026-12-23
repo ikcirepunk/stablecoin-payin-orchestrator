@@ -6,8 +6,8 @@ import static org.springframework.web.reactive.function.server.ServerResponse.ok
 import co.tumipay.payin.application.command.createpayin.CreatePayinResult;
 import co.tumipay.payin.application.query.getpayin.GetPayinQuery;
 import co.tumipay.payin.application.query.getpayin.PayinView;
-import co.tumipay.payin.domain.merchant.MerchantId;
-import co.tumipay.payin.domain.shared.InvalidValueException;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
+import co.tumipay.payin.domain.shared.exception.InvalidValueException;
 import co.tumipay.payin.infrastructure.bus.ReactiveBus;
 import java.net.URI;
 import java.util.Optional;

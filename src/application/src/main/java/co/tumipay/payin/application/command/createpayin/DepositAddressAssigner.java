@@ -1,18 +1,18 @@
 package co.tumipay.payin.application.command.createpayin;
 
 import co.tumipay.payin.application.shared.TransactionRunner;
-import co.tumipay.payin.domain.custody.CustodyProvider;
-import co.tumipay.payin.domain.custody.CustodyRejectedException;
-import co.tumipay.payin.domain.custody.CustodyUnavailableException;
-import co.tumipay.payin.domain.custody.DepositAddress;
-import co.tumipay.payin.domain.custody.DepositAddressRequest;
-import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
-import co.tumipay.payin.domain.payin.PayinId;
-import co.tumipay.payin.domain.payin.PayinNotFoundException;
-import co.tumipay.payin.domain.payin.PayinOrder;
-import co.tumipay.payin.domain.payin.PayinOrderRepository;
-import co.tumipay.payin.domain.payin.PayinStatus;
-import co.tumipay.payin.domain.payin.StatusReason;
+import co.tumipay.payin.domain.custody.exception.CustodyRejectedException;
+import co.tumipay.payin.domain.custody.exception.CustodyUnavailableException;
+import co.tumipay.payin.domain.custody.model.DepositAddress;
+import co.tumipay.payin.domain.custody.model.DepositAddressRequest;
+import co.tumipay.payin.domain.custody.port.CustodyProvider;
+import co.tumipay.payin.domain.payin.enums.PayinStatus;
+import co.tumipay.payin.domain.payin.enums.StatusReason;
+import co.tumipay.payin.domain.payin.exception.ConcurrentPayinChangeException;
+import co.tumipay.payin.domain.payin.exception.PayinNotFoundException;
+import co.tumipay.payin.domain.payin.model.PayinId;
+import co.tumipay.payin.domain.payin.model.PayinOrder;
+import co.tumipay.payin.domain.payin.port.PayinOrderRepository;
 import java.time.Clock;
 import java.util.function.Consumer;
 

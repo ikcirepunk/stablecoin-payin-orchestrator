@@ -2,10 +2,10 @@ package co.tumipay.payin.application.command.expirepayins;
 
 import co.tumipay.payin.application.shared.CommandHandler;
 import co.tumipay.payin.application.shared.TransactionRunner;
-import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
-import co.tumipay.payin.domain.payin.PayinId;
-import co.tumipay.payin.domain.payin.PayinOrder;
-import co.tumipay.payin.domain.payin.PayinOrderRepository;
+import co.tumipay.payin.domain.payin.exception.ConcurrentPayinChangeException;
+import co.tumipay.payin.domain.payin.model.PayinId;
+import co.tumipay.payin.domain.payin.model.PayinOrder;
+import co.tumipay.payin.domain.payin.port.PayinOrderRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

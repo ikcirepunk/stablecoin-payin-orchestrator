@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.in.web;
 
-import co.tumipay.payin.domain.merchant.MerchantId;
-import co.tumipay.payin.domain.merchant.MerchantRepository;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
+import co.tumipay.payin.domain.merchant.port.MerchantRepository;
 import co.tumipay.payin.infrastructure.reactive.Blocking;
 import co.tumipay.payin.infrastructure.security.ApiKeyHasher;
 import java.util.function.BiFunction;

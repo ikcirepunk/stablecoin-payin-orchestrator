@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.in.web;
 
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.InvalidValueException;
+import co.tumipay.payin.domain.shared.exception.DomainException;
+import co.tumipay.payin.domain.shared.exception.InvalidValueException;
 import co.tumipay.payin.infrastructure.reactive.CorrelationId;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;

@@ -1,12 +1,12 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
 import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox;
-import co.tumipay.payin.domain.asset.AssetAmount;
-import co.tumipay.payin.domain.asset.NetworkCode;
-import co.tumipay.payin.domain.custody.CustodyEvent;
-import co.tumipay.payin.domain.custody.CustodyEventType;
-import co.tumipay.payin.domain.onchain.TransferKey;
-import co.tumipay.payin.domain.payin.PayinId;
+import co.tumipay.payin.domain.asset.model.AssetAmount;
+import co.tumipay.payin.domain.asset.model.NetworkCode;
+import co.tumipay.payin.domain.custody.enums.CustodyEventType;
+import co.tumipay.payin.domain.custody.model.CustodyEvent;
+import co.tumipay.payin.domain.onchain.model.TransferKey;
+import co.tumipay.payin.domain.payin.model.PayinId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;

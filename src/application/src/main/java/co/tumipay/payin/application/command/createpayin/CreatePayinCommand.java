@@ -1,7 +1,7 @@
 package co.tumipay.payin.application.command.createpayin;
 
 import co.tumipay.payin.application.shared.Command;
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.util.Map;
 
 /** {@code description}, {@code expiresInMinutes}, {@code metadata} y la wallet del pagador son opcionales. */

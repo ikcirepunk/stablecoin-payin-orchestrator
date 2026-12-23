@@ -1,6 +1,6 @@
 package co.tumipay.payin.application.command.createpayin;
 
-import co.tumipay.payin.domain.shared.InvalidValueException;
+import co.tumipay.payin.domain.shared.exception.InvalidValueException;
 import java.time.Duration;
 import java.time.Instant;
 

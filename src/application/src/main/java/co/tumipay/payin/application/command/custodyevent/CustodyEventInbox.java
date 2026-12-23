@@ -1,7 +1,7 @@
 package co.tumipay.payin.application.command.custodyevent;
 
-import co.tumipay.payin.domain.custody.CustodyEvent;
-import co.tumipay.payin.domain.payin.PayinId;
+import co.tumipay.payin.domain.custody.model.CustodyEvent;
+import co.tumipay.payin.domain.payin.model.PayinId;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

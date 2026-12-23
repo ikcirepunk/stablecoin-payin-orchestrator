@@ -3,7 +3,7 @@ package co.tumipay.payin.infrastructure.adapter.in.web;
 import static org.springframework.web.reactive.function.server.ServerResponse.accepted;
 
 import co.tumipay.payin.application.command.custodyevent.ReceiveCustodyEventCommand;
-import co.tumipay.payin.domain.custody.CustodyEvent;
+import co.tumipay.payin.domain.custody.model.CustodyEvent;
 import co.tumipay.payin.infrastructure.bus.ReactiveBus;
 import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;

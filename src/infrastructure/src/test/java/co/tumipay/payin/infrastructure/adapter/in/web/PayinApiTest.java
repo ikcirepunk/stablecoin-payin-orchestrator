@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 
-import co.tumipay.payin.domain.custody.CustodyUnavailableException;
+import co.tumipay.payin.domain.custody.exception.CustodyUnavailableException;
 import co.tumipay.payin.infrastructure.IntegrationTest;
 import java.util.List;
 import java.util.UUID;

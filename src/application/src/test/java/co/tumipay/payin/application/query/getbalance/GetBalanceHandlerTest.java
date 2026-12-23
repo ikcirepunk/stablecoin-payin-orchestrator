@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import co.tumipay.payin.application.query.getbalance.BalanceReadRepository.NetworkBalance;
-import co.tumipay.payin.domain.asset.AssetCode;
-import co.tumipay.payin.domain.asset.AssetNotFoundException;
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.asset.exception.AssetNotFoundException;
+import co.tumipay.payin.domain.asset.model.AssetCode;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.UUID;

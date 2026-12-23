@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.in.worker;
 
 import co.tumipay.payin.application.command.expirepayins.ExpirePayinsCommand;
-import co.tumipay.payin.domain.payin.PayinId;
+import co.tumipay.payin.domain.payin.model.PayinId;
 import co.tumipay.payin.infrastructure.bus.ReactiveBus;
 import java.util.List;
 import java.util.function.Predicate;

@@ -1,6 +1,6 @@
 package co.tumipay.payin.infrastructure.adapter.in.web;
 
-import co.tumipay.payin.domain.shared.ErrorCode;
+import co.tumipay.payin.domain.shared.enums.ErrorCode;
 import org.springframework.http.HttpStatus;
 
 /** Diccionario de errores del API. Debe coincidir con docs/api/openapi.yaml. */

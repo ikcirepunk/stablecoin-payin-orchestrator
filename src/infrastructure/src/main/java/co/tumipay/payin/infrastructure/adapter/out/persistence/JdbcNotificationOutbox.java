@@ -2,8 +2,8 @@ package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
 import co.tumipay.payin.application.command.notifymerchant.NotificationOutbox;
 import co.tumipay.payin.application.command.notifymerchant.PendingNotification;
-import co.tumipay.payin.domain.merchant.MerchantId;
-import co.tumipay.payin.domain.payin.PayinId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
+import co.tumipay.payin.domain.payin.model.PayinId;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;

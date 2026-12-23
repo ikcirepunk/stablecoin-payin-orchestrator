@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
-import co.tumipay.payin.domain.merchant.MerchantId;
-import co.tumipay.payin.domain.merchant.MerchantRepository;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
+import co.tumipay.payin.domain.merchant.port.MerchantRepository;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;

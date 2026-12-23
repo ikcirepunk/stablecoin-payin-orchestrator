@@ -1,6 +1,6 @@
 package co.tumipay.payin.infrastructure.security;
 
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 

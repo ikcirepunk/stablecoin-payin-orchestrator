@@ -1,10 +1,10 @@
 package co.tumipay.payin.infrastructure.adapter.out.custody;
 
-import co.tumipay.payin.domain.custody.CustodyProvider;
-import co.tumipay.payin.domain.custody.CustodyRejectedException;
-import co.tumipay.payin.domain.custody.CustodyUnavailableException;
-import co.tumipay.payin.domain.custody.DepositAddress;
-import co.tumipay.payin.domain.custody.DepositAddressRequest;
+import co.tumipay.payin.domain.custody.exception.CustodyRejectedException;
+import co.tumipay.payin.domain.custody.exception.CustodyUnavailableException;
+import co.tumipay.payin.domain.custody.model.DepositAddress;
+import co.tumipay.payin.domain.custody.model.DepositAddressRequest;
+import co.tumipay.payin.domain.custody.port.CustodyProvider;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.HashMap;
 import java.util.List;

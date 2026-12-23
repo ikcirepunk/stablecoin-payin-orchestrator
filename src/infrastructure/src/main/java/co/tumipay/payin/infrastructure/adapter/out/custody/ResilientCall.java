@@ -1,6 +1,6 @@
 package co.tumipay.payin.infrastructure.adapter.out.custody;
 
-import co.tumipay.payin.domain.custody.CustodyRejectedException;
+import co.tumipay.payin.domain.custody.exception.CustodyRejectedException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;

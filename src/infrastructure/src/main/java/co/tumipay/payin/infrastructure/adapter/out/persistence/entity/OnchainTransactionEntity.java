@@ -1,5 +1,8 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence.entity;
 
+import co.tumipay.payin.domain.onchain.enums.TransferStatus;
+import co.tumipay.payin.domain.onchain.model.OnChainTransfer;
+import co.tumipay.payin.domain.onchain.model.TransferKey;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,9 +12,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import co.tumipay.payin.domain.onchain.OnChainTransfer;
-import co.tumipay.payin.domain.onchain.TransferKey;
-import co.tumipay.payin.domain.onchain.TransferStatus;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.UUID;

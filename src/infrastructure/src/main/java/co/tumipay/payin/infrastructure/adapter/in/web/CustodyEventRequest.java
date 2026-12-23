@@ -1,10 +1,10 @@
 package co.tumipay.payin.infrastructure.adapter.in.web;
 
-import co.tumipay.payin.domain.asset.AssetAmount;
-import co.tumipay.payin.domain.asset.NetworkCode;
-import co.tumipay.payin.domain.custody.CustodyEvent;
-import co.tumipay.payin.domain.custody.CustodyEventType;
-import co.tumipay.payin.domain.onchain.TransferKey;
+import co.tumipay.payin.domain.asset.model.AssetAmount;
+import co.tumipay.payin.domain.asset.model.NetworkCode;
+import co.tumipay.payin.domain.custody.enums.CustodyEventType;
+import co.tumipay.payin.domain.custody.model.CustodyEvent;
+import co.tumipay.payin.domain.onchain.model.TransferKey;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;

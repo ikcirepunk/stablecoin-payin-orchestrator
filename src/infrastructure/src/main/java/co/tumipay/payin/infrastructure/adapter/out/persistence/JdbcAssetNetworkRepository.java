@@ -1,11 +1,11 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
-import co.tumipay.payin.domain.asset.AddressFormat;
-import co.tumipay.payin.domain.asset.AssetCode;
-import co.tumipay.payin.domain.asset.AssetNetwork;
-import co.tumipay.payin.domain.asset.AssetNetworkKey;
-import co.tumipay.payin.domain.asset.AssetNetworkRepository;
-import co.tumipay.payin.domain.asset.NetworkCode;
+import co.tumipay.payin.domain.asset.enums.AddressFormat;
+import co.tumipay.payin.domain.asset.model.AssetCode;
+import co.tumipay.payin.domain.asset.model.AssetNetwork;
+import co.tumipay.payin.domain.asset.model.AssetNetworkKey;
+import co.tumipay.payin.domain.asset.model.NetworkCode;
+import co.tumipay.payin.domain.asset.port.AssetNetworkRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;

@@ -1,19 +1,19 @@
 package co.tumipay.payin.domain;
 
-import static co.tumipay.payin.domain.payin.PayinOrderFixture.*;
+import static co.tumipay.payin.domain.payin.model.PayinOrderFixture.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import co.tumipay.payin.domain.asset.AddressFormat;
-import co.tumipay.payin.domain.asset.AssetAmount;
-import co.tumipay.payin.domain.asset.AssetNetwork;
-import co.tumipay.payin.domain.custody.CustodyEvent;
-import co.tumipay.payin.domain.custody.CustodyEventType;
-import co.tumipay.payin.domain.ledger.AccountType;
-import co.tumipay.payin.domain.ledger.LedgerAccount;
-import co.tumipay.payin.domain.onchain.TransferKey;
-import co.tumipay.payin.domain.payin.PayinDetails;
-import co.tumipay.payin.domain.shared.InvalidValueException;
+import co.tumipay.payin.domain.asset.enums.AddressFormat;
+import co.tumipay.payin.domain.asset.model.AssetAmount;
+import co.tumipay.payin.domain.asset.model.AssetNetwork;
+import co.tumipay.payin.domain.custody.enums.CustodyEventType;
+import co.tumipay.payin.domain.custody.model.CustodyEvent;
+import co.tumipay.payin.domain.ledger.enums.AccountType;
+import co.tumipay.payin.domain.ledger.model.LedgerAccount;
+import co.tumipay.payin.domain.onchain.model.TransferKey;
+import co.tumipay.payin.domain.payin.model.PayinDetails;
+import co.tumipay.payin.domain.shared.exception.InvalidValueException;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.Map;

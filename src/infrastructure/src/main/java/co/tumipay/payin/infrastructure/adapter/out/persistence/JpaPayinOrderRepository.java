@@ -1,16 +1,16 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
-import co.tumipay.payin.domain.asset.BlockchainAddress;
-import co.tumipay.payin.domain.asset.NetworkCode;
-import co.tumipay.payin.domain.merchant.MerchantId;
-import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
-import co.tumipay.payin.domain.payin.DuplicateMerchantOrderException;
-import co.tumipay.payin.domain.payin.Payer;
-import co.tumipay.payin.domain.payin.PayinId;
-import co.tumipay.payin.domain.payin.PayinNotFoundException;
-import co.tumipay.payin.domain.payin.PayinOrder;
-import co.tumipay.payin.domain.payin.PayinOrderRepository;
-import co.tumipay.payin.domain.payin.StatusChange;
+import co.tumipay.payin.domain.asset.model.BlockchainAddress;
+import co.tumipay.payin.domain.asset.model.NetworkCode;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
+import co.tumipay.payin.domain.payin.exception.ConcurrentPayinChangeException;
+import co.tumipay.payin.domain.payin.exception.DuplicateMerchantOrderException;
+import co.tumipay.payin.domain.payin.exception.PayinNotFoundException;
+import co.tumipay.payin.domain.payin.model.Payer;
+import co.tumipay.payin.domain.payin.model.PayinId;
+import co.tumipay.payin.domain.payin.model.PayinOrder;
+import co.tumipay.payin.domain.payin.model.StatusChange;
+import co.tumipay.payin.domain.payin.port.PayinOrderRepository;
 import co.tumipay.payin.infrastructure.adapter.out.persistence.entity.AssetNetworkEntity;
 import co.tumipay.payin.infrastructure.adapter.out.persistence.entity.OnchainTransactionEntity;
 import co.tumipay.payin.infrastructure.adapter.out.persistence.entity.PayerEntity;

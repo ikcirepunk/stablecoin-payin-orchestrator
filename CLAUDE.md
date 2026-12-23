@@ -9,6 +9,7 @@ Microservicio de orquestación de pay-ins en stablecoins. Java 21, Spring Boot 4
 ## Arquitectura (la verifican Gradle y ArchUnit)
 Los módulos están en `src/`.
 - `domain`: Java puro. Sin dependencias en `build.gradle.kts`. Aquí viven agregados, value objects, enums y puertos.
+  Un paquete por concepto de negocio (`payin`, `ledger`...) y, dentro, `model`, `enums`, `port` y `exception`.
 - `application`: solo depende de `domain`. Casos de uso separados en `command` y `query`. Sin anotaciones de framework.
 - `infrastructure`: Spring, JPA, HTTP y configuración. Los handlers se conectan en `config`, no con `@Component`.
 - HTTP con WebFlux funcional: las rutas se declaran en `ApiRoutes` y los handlers son cadenas de `Mono`, sin `subscribe()` ni `block()`.

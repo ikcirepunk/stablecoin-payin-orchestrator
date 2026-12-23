@@ -1,7 +1,7 @@
 package co.tumipay.payin.application.command.notifymerchant;
 
-import co.tumipay.payin.domain.merchant.MerchantId;
-import co.tumipay.payin.domain.payin.PayinId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
+import co.tumipay.payin.domain.payin.model.PayinId;
 import java.util.UUID;
 
 /** @param attempt número de este intento, desde 1 */

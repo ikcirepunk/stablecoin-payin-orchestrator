@@ -4,7 +4,7 @@ import co.tumipay.payin.application.query.getpayin.PayinReadRepository;
 import co.tumipay.payin.application.query.getpayin.PayinView;
 import co.tumipay.payin.application.query.getpayin.PayinView.StatusChangeView;
 import co.tumipay.payin.application.query.getpayin.PayinView.TransactionView;
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;

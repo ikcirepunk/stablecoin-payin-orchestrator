@@ -7,7 +7,7 @@ import static org.mockito.Mockito.reset;
 
 import co.tumipay.payin.application.command.custodyevent.ProcessedCustodyEvent;
 import co.tumipay.payin.application.command.custodyevent.ProcessedCustodyEvent.Outcome;
-import co.tumipay.payin.domain.ledger.LedgerRepository;
+import co.tumipay.payin.domain.ledger.port.LedgerRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.CountDownLatch;

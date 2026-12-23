@@ -1,6 +1,6 @@
 package co.tumipay.payin.application.command.createpayin;
 
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.util.Optional;
 
 public interface IdempotencyStore {

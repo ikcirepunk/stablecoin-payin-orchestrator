@@ -3,8 +3,8 @@ package co.tumipay.payin.infrastructure.adapter.in.web;
 import static org.springframework.web.reactive.function.server.ServerResponse.ok;
 
 import co.tumipay.payin.application.query.getonchaintransaction.GetOnChainTransactionQuery;
-import co.tumipay.payin.domain.asset.NetworkCode;
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.asset.model.NetworkCode;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import co.tumipay.payin.infrastructure.bus.ReactiveBus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

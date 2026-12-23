@@ -1,9 +1,9 @@
 package co.tumipay.payin.infrastructure.adapter.out.custody;
 
-import co.tumipay.payin.domain.asset.AddressFormat;
-import co.tumipay.payin.domain.asset.BlockchainAddress;
-import co.tumipay.payin.domain.custody.DepositAddress;
-import co.tumipay.payin.domain.custody.DepositAddressRequest;
+import co.tumipay.payin.domain.asset.enums.AddressFormat;
+import co.tumipay.payin.domain.asset.model.BlockchainAddress;
+import co.tumipay.payin.domain.custody.model.DepositAddress;
+import co.tumipay.payin.domain.custody.model.DepositAddressRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

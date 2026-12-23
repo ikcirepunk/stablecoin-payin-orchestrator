@@ -118,3 +118,11 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 **Generó el agente:** 11 excepciones que reemplazan a `new DomainException(código, mensaje)`. `DomainException` ahora es abstracta, así que un error genérico no compila. Las respuestas del API no cambian.
 
 **Validación:** `./gradlew build` sin fallos, en Windows y en un contenedor Linux, y `scripts/demo.sh` de principio a fin.
+
+## 2026-12-22 · Orden interno del dominio
+
+**Decisión de Erick:** dentro de cada concepto del dominio, separar los archivos por tipo, porque verlos todos juntos confundía.
+
+**Generó el agente:** los paquetes `model`, `enums`, `port` y `exception` en cada concepto, y una prueba de ArchUnit que mantiene ese orden. No cambia ninguna regla de negocio.
+
+**Validación:** `./gradlew build` sin fallos, en Windows y en un contenedor Linux, y `scripts/demo.sh` de principio a fin.

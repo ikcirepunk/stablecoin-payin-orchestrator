@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.in.web;
 
 import co.tumipay.payin.application.command.createpayin.CreatePayinCommand;
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;

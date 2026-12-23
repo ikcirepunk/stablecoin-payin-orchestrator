@@ -7,7 +7,7 @@ import static org.mockito.Mockito.doThrow;
 import co.tumipay.payin.application.command.notifymerchant.DeliverNotificationCommand;
 import co.tumipay.payin.application.command.notifymerchant.DeliveryAttempt;
 import co.tumipay.payin.application.command.notifymerchant.DeliveryAttempt.Outcome;
-import co.tumipay.payin.domain.ledger.LedgerRepository;
+import co.tumipay.payin.domain.ledger.port.LedgerRepository;
 import co.tumipay.payin.infrastructure.security.HmacSignature;
 import co.tumipay.payin.infrastructure.security.MerchantSigningSecret;
 import com.sun.net.httpserver.HttpExchange;

@@ -4,12 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import co.tumipay.payin.domain.asset.AddressFormat;
-import co.tumipay.payin.domain.asset.AssetAmount;
-import co.tumipay.payin.domain.payin.CountryCode;
-import co.tumipay.payin.domain.payin.Payer;
-import co.tumipay.payin.domain.payin.WebhookUrl;
-import co.tumipay.payin.domain.shared.InvalidValueException;
+import co.tumipay.payin.domain.asset.enums.AddressFormat;
+import co.tumipay.payin.domain.asset.model.AssetAmount;
+import co.tumipay.payin.domain.payin.model.CountryCode;
+import co.tumipay.payin.domain.payin.model.Payer;
+import co.tumipay.payin.domain.payin.model.WebhookUrl;
+import co.tumipay.payin.domain.shared.exception.InvalidValueException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

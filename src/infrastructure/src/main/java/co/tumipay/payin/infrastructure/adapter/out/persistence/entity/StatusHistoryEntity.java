@@ -1,8 +1,8 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence.entity;
 
-import co.tumipay.payin.domain.payin.PayinStatus;
-import co.tumipay.payin.domain.payin.StatusChange;
-import co.tumipay.payin.domain.payin.StatusReason;
+import co.tumipay.payin.domain.payin.enums.PayinStatus;
+import co.tumipay.payin.domain.payin.enums.StatusReason;
+import co.tumipay.payin.domain.payin.model.StatusChange;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

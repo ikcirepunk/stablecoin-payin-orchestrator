@@ -2,8 +2,8 @@ package co.tumipay.payin.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import co.tumipay.payin.domain.ledger.LedgerRepository;
-import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.ledger.port.LedgerRepository;
+import co.tumipay.payin.domain.merchant.model.MerchantId;
 import co.tumipay.payin.infrastructure.adapter.out.custody.CustodyAdapter;
 import co.tumipay.payin.infrastructure.security.ApiKeyHasher;
 import java.util.UUID;
