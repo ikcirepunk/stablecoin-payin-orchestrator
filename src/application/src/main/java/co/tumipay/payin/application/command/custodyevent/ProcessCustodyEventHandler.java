@@ -12,12 +12,11 @@ import co.tumipay.payin.domain.ledger.JournalEntry;
 import co.tumipay.payin.domain.ledger.LedgerRepository;
 import co.tumipay.payin.domain.onchain.OnChainTransfer;
 import co.tumipay.payin.domain.onchain.TransferObservation;
+import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
 import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
 import co.tumipay.payin.domain.payin.PayinStatus;
 import co.tumipay.payin.domain.payin.ReorgOutcome;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import co.tumipay.payin.domain.shared.InvalidValueException;
 import java.time.Clock;
 import java.time.Instant;
@@ -135,7 +134,7 @@ public final class ProcessCustodyEventHandler
 
     /** La transacción del intento ya se revirtió, así que el resultado se guarda en otra. */
     private ProcessedCustodyEvent recover(ClaimedEvent claimed, RuntimeException error) {
-        if (error instanceof DomainException domain && domain.code() == ErrorCode.CONCURRENT_MODIFICATION) {
+        if (error instanceof ConcurrentPayinChangeException) {
             transactions.inTransaction(() -> {
                 inbox.release(claimed, clock.instant());
                 return null;

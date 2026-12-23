@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import co.tumipay.payin.application.query.getbalance.BalanceReadRepository.NetworkBalance;
 import co.tumipay.payin.domain.asset.AssetCode;
+import co.tumipay.payin.domain.asset.AssetNotFoundException;
 import co.tumipay.payin.domain.merchant.MerchantId;
-import co.tumipay.payin.domain.shared.DomainException;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +37,6 @@ class GetBalanceHandlerTest {
 
     @Test
     void rejectsAnUnknownAsset() {
-        assertThatThrownBy(() -> balanceOf()).isInstanceOf(DomainException.class).hasMessage("Asset not found");
+        assertThatThrownBy(() -> balanceOf()).isInstanceOf(AssetNotFoundException.class);
     }
 }

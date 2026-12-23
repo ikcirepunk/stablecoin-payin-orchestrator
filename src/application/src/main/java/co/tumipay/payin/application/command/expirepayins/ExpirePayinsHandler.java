@@ -2,11 +2,10 @@ package co.tumipay.payin.application.command.expirepayins;
 
 import co.tumipay.payin.application.shared.CommandHandler;
 import co.tumipay.payin.application.shared.TransactionRunner;
+import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
 import co.tumipay.payin.domain.payin.PayinId;
 import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -46,12 +45,9 @@ public final class ExpirePayinsHandler implements CommandHandler<ExpirePayinsCom
     private boolean expire(PayinId id) {
         try {
             return transactions.inTransaction(() -> orders.findById(id).filter(this::expireNow).isPresent());
-        } catch (DomainException e) {
-            if (e.code() == ErrorCode.CONCURRENT_MODIFICATION) {
-                // Ganó otro proceso, quizá un pago. El siguiente ciclo vuelve a evaluar la orden.
-                return false;
-            }
-            throw e;
+        } catch (ConcurrentPayinChangeException e) {
+            // Ganó otro proceso, quizá un pago. El siguiente ciclo vuelve a evaluar la orden.
+            return false;
         }
     }
 

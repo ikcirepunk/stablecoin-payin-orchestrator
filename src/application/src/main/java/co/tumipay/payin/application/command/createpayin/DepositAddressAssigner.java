@@ -6,13 +6,13 @@ import co.tumipay.payin.domain.custody.CustodyRejectedException;
 import co.tumipay.payin.domain.custody.CustodyUnavailableException;
 import co.tumipay.payin.domain.custody.DepositAddress;
 import co.tumipay.payin.domain.custody.DepositAddressRequest;
+import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
 import co.tumipay.payin.domain.payin.PayinId;
+import co.tumipay.payin.domain.payin.PayinNotFoundException;
 import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
 import co.tumipay.payin.domain.payin.PayinStatus;
 import co.tumipay.payin.domain.payin.StatusReason;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import java.time.Clock;
 import java.util.function.Consumer;
 
@@ -63,16 +63,13 @@ public final class DepositAddressAssigner {
                 }
                 return null;
             });
-        } catch (DomainException e) {
+        } catch (ConcurrentPayinChangeException e) {
             // Otro proceso completó la misma orden primero; su resultado es equivalente.
-            if (e.code() != ErrorCode.CONCURRENT_MODIFICATION) {
-                throw e;
-            }
         }
     }
 
     private PayinOrder load(PayinId payinId) {
         return orders.findById(payinId)
-                .orElseThrow(() -> new DomainException(ErrorCode.PAYIN_NOT_FOUND, "Pay-in not found"));
+                .orElseThrow(PayinNotFoundException::new);
     }
 }

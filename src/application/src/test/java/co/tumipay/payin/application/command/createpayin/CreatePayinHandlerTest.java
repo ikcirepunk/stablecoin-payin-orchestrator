@@ -18,6 +18,7 @@ import co.tumipay.payin.domain.asset.AssetNetworkKey;
 import co.tumipay.payin.domain.asset.AssetNetworkRepository;
 import co.tumipay.payin.domain.asset.BlockchainAddress;
 import co.tumipay.payin.domain.asset.NetworkCode;
+import co.tumipay.payin.domain.asset.UnsupportedAssetNetworkException;
 import co.tumipay.payin.domain.custody.CustodyProvider;
 import co.tumipay.payin.domain.custody.CustodyRejectedException;
 import co.tumipay.payin.domain.custody.CustodyUnavailableException;
@@ -28,8 +29,6 @@ import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
 import co.tumipay.payin.domain.payin.PayinStatus;
 import co.tumipay.payin.domain.payin.StatusReason;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -139,8 +138,7 @@ class CreatePayinHandlerTest {
         handler.handle(command("1000000", "ETHEREUM"));
 
         assertThatThrownBy(() -> handler.handle(command("2000000", "ETHEREUM")))
-                .isInstanceOfSatisfying(DomainException.class,
-                        e -> assertThat(e.code()).isEqualTo(ErrorCode.IDEMPOTENCY_KEY_REUSED));
+                .isInstanceOf(IdempotencyKeyReusedException.class);
         assertThat(orders.stored).hasSize(1);
     }
 
@@ -179,8 +177,8 @@ class CreatePayinHandlerTest {
     @Test
     void rejectsAnAssetNotAvailableOnTheNetwork() {
         assertThatThrownBy(() -> handler.handle(command("1000000", "STELLAR")))
-                .isInstanceOfSatisfying(DomainException.class,
-                        e -> assertThat(e.code()).isEqualTo(ErrorCode.UNSUPPORTED_ASSET_NETWORK));
+                .isInstanceOf(UnsupportedAssetNetworkException.class)
+                .hasMessage("Asset USDC is not available on network STELLAR");
         verify(orders, never()).add(any());
         assertThat(idempotency.records).isEmpty();
     }

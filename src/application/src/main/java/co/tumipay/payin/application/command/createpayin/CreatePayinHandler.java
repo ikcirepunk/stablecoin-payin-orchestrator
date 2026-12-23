@@ -9,6 +9,7 @@ import co.tumipay.payin.domain.asset.AssetNetworkKey;
 import co.tumipay.payin.domain.asset.AssetNetworkRepository;
 import co.tumipay.payin.domain.asset.BlockchainAddress;
 import co.tumipay.payin.domain.asset.NetworkCode;
+import co.tumipay.payin.domain.asset.UnsupportedAssetNetworkException;
 import co.tumipay.payin.domain.payin.CountryCode;
 import co.tumipay.payin.domain.payin.Payer;
 import co.tumipay.payin.domain.payin.PayinDetails;
@@ -16,8 +17,6 @@ import co.tumipay.payin.domain.payin.PayinId;
 import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
 import co.tumipay.payin.domain.payin.WebhookUrl;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
@@ -64,8 +63,7 @@ public final class CreatePayinHandler implements CommandHandler<CreatePayinComma
     private Optional<CreatePayinResult> findPrevious(CreatePayinCommand command, String fingerprint) {
         return idempotency.find(command.merchantId(), command.idempotencyKey()).map(previous -> {
             if (!previous.fingerprint().equals(fingerprint)) {
-                throw new DomainException(
-                        ErrorCode.IDEMPOTENCY_KEY_REUSED, "Idempotency-Key was already used with different content");
+                throw new IdempotencyKeyReusedException();
             }
             return new CreatePayinResult(previous.payinId(), true);
         });
@@ -101,9 +99,7 @@ public final class CreatePayinHandler implements CommandHandler<CreatePayinComma
 
     private AssetNetwork findAssetNetwork(CreatePayinCommand command) {
         AssetNetworkKey key = new AssetNetworkKey(new AssetCode(command.asset()), new NetworkCode(command.network()));
-        return assetNetworks.findEnabled(key).orElseThrow(() -> new DomainException(
-                ErrorCode.UNSUPPORTED_ASSET_NETWORK,
-                "Asset " + command.asset() + " is not available on network " + command.network()));
+        return assetNetworks.findEnabled(key).orElseThrow(() -> new UnsupportedAssetNetworkException(key));
     }
 
     private static Payer payer(CreatePayinCommand.PayerData data, AssetNetwork assetNetwork) {

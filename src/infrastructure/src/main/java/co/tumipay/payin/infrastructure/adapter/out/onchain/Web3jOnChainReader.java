@@ -4,8 +4,7 @@ import co.tumipay.payin.application.query.getonchaintransaction.OnChainReader;
 import co.tumipay.payin.application.query.getonchaintransaction.OnChainTransactionView;
 import co.tumipay.payin.application.query.getonchaintransaction.OnChainTransactionView.Status;
 import co.tumipay.payin.domain.asset.NetworkCode;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
+import co.tumipay.payin.domain.onchain.BlockchainUnavailableException;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.math.BigInteger;
@@ -71,7 +70,7 @@ class Web3jOnChainReader implements OnChainReader {
                 return response;
             }
             throw unavailable(network, request, "RPC error " + response.getError().getCode());
-        } catch (DomainException e) {
+        } catch (BlockchainUnavailableException e) {
             throw e;
         } catch (IOException | RuntimeException e) {
             throw unavailable(network, request, e.getClass().getSimpleName());
@@ -79,13 +78,13 @@ class Web3jOnChainReader implements OnChainReader {
     }
 
     /** Sin el mensaje original: puede incluir la dirección del nodo, que a veces lleva una clave. */
-    private static DomainException unavailable(NetworkCode network, Request<?, ?> request, String reason) {
+    private static BlockchainUnavailableException unavailable(NetworkCode network, Request<?, ?> request, String reason) {
         log.atWarn()
                 .addKeyValue("network", network.value())
                 .addKeyValue("method", request.getMethod())
                 .addKeyValue("detail", reason)
                 .log("Blockchain node did not answer");
-        return new DomainException(ErrorCode.BLOCKCHAIN_UNAVAILABLE, "Blockchain node is not available");
+        return new BlockchainUnavailableException();
     }
 
     @PreDestroy

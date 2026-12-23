@@ -9,7 +9,6 @@ import co.tumipay.payin.domain.asset.AssetCode;
 import co.tumipay.payin.domain.asset.AssetNetworkKey;
 import co.tumipay.payin.domain.asset.NetworkCode;
 import co.tumipay.payin.domain.payin.PayinOrder;
-import co.tumipay.payin.domain.shared.DomainException;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ class JournalEntryTest {
         assertThat(reversal.reversedEntryId()).isEqualTo(original.id());
         assertThat(reversal.postings()).containsExactlyElementsOf(
                 original.postings().stream().map(Posting::inverted).toList());
-        assertThatThrownBy(() -> reversal.reverse(T0)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> reversal.reverse(T0)).isInstanceOf(InvalidReversalException.class);
     }
 
     @Test
@@ -55,9 +54,9 @@ class JournalEntryTest {
         LedgerAccount custody = LedgerAccount.custody(USDC_ETHEREUM);
         assertThatThrownBy(() -> entryWith(
                 new Posting(custody, Direction.DEBIT, amount(10)),
-                new Posting(custody, Direction.CREDIT, amount(9)))).isInstanceOf(DomainException.class);
+                new Posting(custody, Direction.CREDIT, amount(9)))).isInstanceOf(UnbalancedEntryException.class);
         assertThatThrownBy(() -> entryWith(new Posting(custody, Direction.DEBIT, amount(10))))
-                .isInstanceOf(DomainException.class);
+                .isInstanceOf(UnbalancedEntryException.class);
     }
 
     @Test
@@ -65,6 +64,6 @@ class JournalEntryTest {
         assertThatThrownBy(() -> entryWith(
                 new Posting(LedgerAccount.custody(USDC_ETHEREUM), Direction.DEBIT, amount(10)),
                 new Posting(LedgerAccount.custody(USDC_STELLAR), Direction.CREDIT, amount(10))))
-                .isInstanceOf(DomainException.class);
+                .isInstanceOf(UnbalancedEntryException.class);
     }
 }

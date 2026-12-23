@@ -3,8 +3,7 @@ package co.tumipay.payin.application.query.getbalance;
 import co.tumipay.payin.application.query.getbalance.BalanceReadRepository.NetworkBalance;
 import co.tumipay.payin.application.query.getbalance.BalanceView.NetworkBalanceView;
 import co.tumipay.payin.application.shared.QueryHandler;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
+import co.tumipay.payin.domain.asset.AssetNotFoundException;
 import java.math.BigInteger;
 import java.util.List;
 
@@ -25,7 +24,7 @@ public final class GetBalanceHandler implements QueryHandler<GetBalanceQuery, Ba
     public BalanceView handle(GetBalanceQuery query) {
         List<NetworkBalance> networks = balances.find(query.merchantId(), query.asset());
         int decimals = networks.stream().mapToInt(NetworkBalance::decimals).max()
-                .orElseThrow(() -> new DomainException(ErrorCode.ASSET_NOT_FOUND, "Asset not found"));
+                .orElseThrow(AssetNotFoundException::new);
         BigInteger total = networks.stream()
                 .map(balance -> rescale(balance, decimals))
                 .reduce(BigInteger.ZERO, BigInteger::add);

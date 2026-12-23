@@ -6,8 +6,6 @@ import co.tumipay.payin.domain.onchain.TransferKey;
 import co.tumipay.payin.domain.payin.PayinId;
 import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.shared.Check;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.List;
@@ -31,7 +29,7 @@ public record JournalEntry(
         Check.required("created_at", createdAt);
         postings = List.copyOf(Check.required("postings", postings));
         if ((type == EntryType.REVERSAL) != (reversedEntryId != null)) {
-            throw new DomainException(ErrorCode.INVALID_VALUE, "Only a reversal must reference another entry");
+            throw new InvalidReversalException("Only a reversal must reference another entry");
         }
         requireBalanced(postings);
     }
@@ -51,7 +49,7 @@ public record JournalEntry(
 
     public JournalEntry reverse(Instant now) {
         if (type == EntryType.REVERSAL) {
-            throw new DomainException(ErrorCode.INVALID_VALUE, "A reversal cannot be reversed");
+            throw new InvalidReversalException("A reversal cannot be reversed");
         }
         return new JournalEntry(
                 UUID.randomUUID(), EntryType.REVERSAL, payinId, transfer, id,
@@ -63,9 +61,7 @@ public record JournalEntry(
                 postings.stream().map(posting -> posting.account().assetNetwork()).distinct().count() == 1;
         boolean balanced = total(postings, Direction.DEBIT).equals(total(postings, Direction.CREDIT));
         if (postings.size() < 2 || !singleAssetNetwork || !balanced) {
-            throw new DomainException(
-                    ErrorCode.UNBALANCED_ENTRY,
-                    "An entry needs at least two postings of one asset and network with equal debits and credits");
+            throw new UnbalancedEntryException();
         }
     }
 

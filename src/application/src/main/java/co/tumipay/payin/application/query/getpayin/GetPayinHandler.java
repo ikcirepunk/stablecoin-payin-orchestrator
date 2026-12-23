@@ -1,8 +1,7 @@
 package co.tumipay.payin.application.query.getpayin;
 
 import co.tumipay.payin.application.shared.QueryHandler;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
+import co.tumipay.payin.domain.payin.PayinNotFoundException;
 
 public final class GetPayinHandler implements QueryHandler<GetPayinQuery, PayinView> {
 
@@ -20,6 +19,6 @@ public final class GetPayinHandler implements QueryHandler<GetPayinQuery, PayinV
     @Override
     public PayinView handle(GetPayinQuery query) {
         return payins.find(query.merchantId(), query.payinId())
-                .orElseThrow(() -> new DomainException(ErrorCode.PAYIN_NOT_FOUND, "Pay-in not found"));
+                .orElseThrow(PayinNotFoundException::new);
     }
 }

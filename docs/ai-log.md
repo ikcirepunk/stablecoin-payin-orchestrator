@@ -110,3 +110,11 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 - La prueba que fallaba, ejecutada sola en Linux: cinco de cinco veces en verde.
 - `./gradlew build`: 294 pruebas, sin fallos, en Windows y en un contenedor Linux.
 - `docker compose up` y `scripts/demo.sh` de principio a fin.
+
+## 2026-12-22 · Una clase por cada error de negocio
+
+**Decisión de Erick:** encapsular cada error en su propia clase y dejar que un manejador central los convierta en respuestas. El manejador (`ApiErrorHandler`) ya existía; faltaban las clases.
+
+**Generó el agente:** 11 excepciones que reemplazan a `new DomainException(código, mensaje)`. `DomainException` ahora es abstracta, así que un error genérico no compila. Las respuestas del API no cambian.
+
+**Validación:** `./gradlew build` sin fallos, en Windows y en un contenedor Linux, y `scripts/demo.sh` de principio a fin.

@@ -1,0 +1,11 @@
+package co.tumipay.payin.application.command.createpayin;
+
+import co.tumipay.payin.domain.shared.DomainException;
+import co.tumipay.payin.domain.shared.ErrorCode;
+
+public final class IdempotencyKeyReusedException extends DomainException {
+
+    public IdempotencyKeyReusedException() {
+        super(ErrorCode.IDEMPOTENCY_KEY_REUSED, "Idempotency-Key was already used with different content");
+    }
+}

@@ -16,7 +16,7 @@ Los módulos están en `src/`.
 - Reactor no entra en `domain` ni en `application`.
 - Lombok solo en `infrastructure`: `@RequiredArgsConstructor`, `@Getter`, `@NoArgsConstructor` y `@Slf4j`. `@Data` y `@Setter` no compilan. Para datos se usa `record`.
 - Un command cambia estado y devuelve lo mínimo. Una query nunca escribe y devuelve vistas, no agregados.
-- El dominio no conoce HTTP: lanza `DomainException` con un `ErrorCode`; la traducción ocurre en `adapter/in/web`.
+- Cada error de negocio es una clase que extiende `DomainException`, como `PayinNotFoundException`. El dominio no conoce HTTP: `ApiErrorHandler` la traduce por su `ErrorCode`.
 
 ## Reglas no negociables
 - Montos: `BigInteger` en unidades mínimas. Prohibido `double` y `float`. En JSON son texto.

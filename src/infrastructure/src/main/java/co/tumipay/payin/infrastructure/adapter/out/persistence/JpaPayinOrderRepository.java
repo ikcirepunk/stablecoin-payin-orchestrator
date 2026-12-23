@@ -3,13 +3,14 @@ package co.tumipay.payin.infrastructure.adapter.out.persistence;
 import co.tumipay.payin.domain.asset.BlockchainAddress;
 import co.tumipay.payin.domain.asset.NetworkCode;
 import co.tumipay.payin.domain.merchant.MerchantId;
+import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
+import co.tumipay.payin.domain.payin.DuplicateMerchantOrderException;
 import co.tumipay.payin.domain.payin.Payer;
 import co.tumipay.payin.domain.payin.PayinId;
+import co.tumipay.payin.domain.payin.PayinNotFoundException;
 import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
 import co.tumipay.payin.domain.payin.StatusChange;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import co.tumipay.payin.infrastructure.adapter.out.persistence.entity.AssetNetworkEntity;
 import co.tumipay.payin.infrastructure.adapter.out.persistence.entity.OnchainTransactionEntity;
 import co.tumipay.payin.infrastructure.adapter.out.persistence.entity.PayerEntity;
@@ -54,7 +55,7 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
             appendHistory(order, entity);
         } catch (DataIntegrityViolationException e) {
             if (violates(e, MERCHANT_ORDER_CONSTRAINT)) {
-                throw new DomainException(ErrorCode.DUPLICATE_MERCHANT_ORDER, "Merchant order id already used");
+                throw new DuplicateMerchantOrderException();
             }
             throw e;
         }
@@ -63,9 +64,9 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
     @Override
     public void update(PayinOrder order) {
         PayinOrderEntity entity = orders.findById(order.id().value())
-                .orElseThrow(() -> new DomainException(ErrorCode.PAYIN_NOT_FOUND, "Pay-in not found"));
+                .orElseThrow(PayinNotFoundException::new);
         if (entity.getVersion() != order.version()) {
-            throw concurrentModification();
+            throw new ConcurrentPayinChangeException();
         }
         try {
             // Incrementa la versión aunque solo cambie una transferencia: todo el agregado comparte versión.
@@ -74,7 +75,7 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
             entityManager.flush();
             appendHistory(order, entity);
         } catch (OptimisticLockException e) {
-            throw concurrentModification();
+            throw new ConcurrentPayinChangeException();
         }
     }
 
@@ -142,9 +143,5 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
     private static boolean violates(DataIntegrityViolationException e, String constraint) {
         return e.getCause() instanceof ConstraintViolationException cause
                 && constraint.equalsIgnoreCase(cause.getConstraintName());
-    }
-
-    private static DomainException concurrentModification() {
-        return new DomainException(ErrorCode.CONCURRENT_MODIFICATION, "The pay-in was modified by another operation");
     }
 }

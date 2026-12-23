@@ -14,6 +14,7 @@ import co.tumipay.payin.domain.custody.DepositAddress;
 import co.tumipay.payin.domain.onchain.OnChainTransfer;
 import co.tumipay.payin.domain.onchain.TransferKey;
 import co.tumipay.payin.domain.onchain.TransferObservation;
+import co.tumipay.payin.domain.payin.ConcurrentPayinChangeException;
 import co.tumipay.payin.domain.payin.CountryCode;
 import co.tumipay.payin.domain.payin.Payer;
 import co.tumipay.payin.domain.payin.PayinDetails;
@@ -22,8 +23,6 @@ import co.tumipay.payin.domain.payin.PayinOrder;
 import co.tumipay.payin.domain.payin.PayinOrderRepository;
 import co.tumipay.payin.domain.payin.PayinStatus;
 import co.tumipay.payin.domain.payin.WebhookUrl;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
 import co.tumipay.payin.infrastructure.IntegrationTest;
 import java.math.BigInteger;
 import java.time.Instant;
@@ -127,8 +126,7 @@ class PayinOrderPersistenceTest extends IntegrationTest {
         save(progressed);
 
         reorged.revertTransfer(observation(0, T0.plusSeconds(65)), T0);
-        assertThatThrownBy(() -> save(reorged)).isInstanceOfSatisfying(
-                DomainException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.CONCURRENT_MODIFICATION));
+        assertThatThrownBy(() -> save(reorged)).isInstanceOf(ConcurrentPayinChangeException.class);
         assertThat(load().payment()).get().extracting(OnChainTransfer::confirmations).isEqualTo(5);
     }
 }

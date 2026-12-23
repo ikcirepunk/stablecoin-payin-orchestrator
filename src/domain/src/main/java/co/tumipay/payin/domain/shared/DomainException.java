@@ -1,10 +1,11 @@
 package co.tumipay.payin.domain.shared;
 
-public class DomainException extends RuntimeException {
+/** Cada error tiene su propia clase. El código permite traducirlo sin que el dominio conozca HTTP. */
+public abstract class DomainException extends RuntimeException {
 
     private final ErrorCode code;
 
-    public DomainException(ErrorCode code, String message) {
+    protected DomainException(ErrorCode code, String message) {
         super(message);
         this.code = code;
     }

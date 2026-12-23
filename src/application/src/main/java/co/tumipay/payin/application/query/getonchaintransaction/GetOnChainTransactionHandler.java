@@ -1,8 +1,8 @@
 package co.tumipay.payin.application.query.getonchaintransaction;
 
 import co.tumipay.payin.application.shared.QueryHandler;
-import co.tumipay.payin.domain.shared.DomainException;
-import co.tumipay.payin.domain.shared.ErrorCode;
+import co.tumipay.payin.domain.onchain.NetworkNotReadableException;
+import co.tumipay.payin.domain.onchain.OnChainTransactionNotFoundException;
 
 public final class GetOnChainTransactionHandler
         implements QueryHandler<GetOnChainTransactionQuery, OnChainTransactionView> {
@@ -21,9 +21,8 @@ public final class GetOnChainTransactionHandler
     @Override
     public OnChainTransactionView handle(GetOnChainTransactionQuery query) {
         if (!reader.canRead(query.network())) {
-            throw new DomainException(ErrorCode.NETWORK_NOT_READABLE, "Network has no on-chain reader");
+            throw new NetworkNotReadableException();
         }
-        return reader.find(query.network(), query.txHash()).orElseThrow(() -> new DomainException(
-                ErrorCode.ONCHAIN_TRANSACTION_NOT_FOUND, "Transaction not found or not yet in a block"));
+        return reader.find(query.network(), query.txHash()).orElseThrow(OnChainTransactionNotFoundException::new);
     }
 }
