@@ -70,6 +70,9 @@ JPA y JDBC bloquean, así que un único punto (`Blocking`) los lleva a hilos pro
 
 El costo es que la base sigue siendo el límite de rendimiento: WebFlux evita retener hilos durante la red, no acelera las consultas. R2DBC lo resolvería, pero obligaría a dejar JPA, que es un requisito, y a llevar Reactor hasta los casos de uso.
 
+### Demostración en vivo aislada
+Una página local muestra el saldo y los movimientos mientras ocurren. Sus botones llaman por HTTP a los endpoints públicos, así que recorren la misma autenticación y firma que un cliente real. Los cambios llegan por SSE: el servidor consulta la base cada 250 ms y envía solo lo que cambió. Un bus en memoria sería más inmediato, pero no vería lo que hace otra instancia y obligaría a tocar los casos de uso. Todo vive en el paquete `demo`, solo con el perfil `local`, y ningún otro paquete puede depender de él.
+
 ## Finalidad por red
 
 | Red | Confirmaciones | Motivo |

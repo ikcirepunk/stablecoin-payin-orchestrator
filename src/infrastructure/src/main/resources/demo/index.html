@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Pagos en vivo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--mute:light-dark(#4a5459,#a9b8bf);--panel:light-dark(#eaf1f4,#1b2930);--line:light-dark(#d3dee3,#2b3b44);--brand:light-dark(#2e6f8e,#2f7696);--good:light-dark(#137a42,#56d592);--bad:light-dark(#c4100a,#ff8078)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:860px;margin:auto;padding:clamp(20px,4vw,44px) 18px 60px}
+h1,h2,p{margin:0}h1{font-size:19px;font-weight:600;color:var(--mute);text-align:center}
+.balance{text-align:center;font-weight:750;font-size:clamp(54px,14vw,132px);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.unit{display:flex;justify-content:center;gap:14px;font-size:20px;color:var(--mute);min-height:32px}
+.delta{font-weight:700}.good{color:var(--good)}.bad{color:var(--bad)}
+.controls{display:grid;gap:14px;margin:26px 0 34px;background:var(--panel);padding:18px;border-radius:10px}
+button,input,select{font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;min-height:52px;border-radius:8px;border:1px solid var(--brand);background:var(--bg);color:var(--ink);padding:10px 16px;width:100%}
+button{cursor:pointer}.go{background:var(--brand);color:#fff;font-size:20px;min-height:64px}.go.on{background:var(--bg);color:var(--bad);border-color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+form{display:grid;gap:12px;grid-template-columns:1fr 1.5fr auto;align-items:end}label{display:block;font-size:15px;color:var(--mute)}label>*{margin-top:4px}
+@media(max-width:640px){form{grid-template-columns:1fr}}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}h2{font-size:22px}.live{font-size:15px;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:86px 1fr auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+li time,li small{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}li small{display:block}li strong{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:480px){li{grid-template-columns:1fr auto}li time{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){li.new{animation:drop .45s ease-out}}@keyframes drop{from{opacity:0;transform:translateY(-14px);background:var(--panel)}}
+</style></head><body><main>
+<h1>Saldo del comercio</h1>
+<div class="balance" id="balance" role="status">0.00</div>
+<div class="unit"><span>USDC de prueba</span><span class="delta" id="delta"></span></div>
+<section class="controls" aria-label="Enviar pagos">
+<button class="go" id="auto" aria-pressed="false">Iniciar pagos automáticos</button>
+<form id="manual"><label>Monto a enviar<input id="amount" inputmode="decimal" autocomplete="off" value="25.00"></label>
+<label>Qué pasa con el pago<select id="kind"><option value="normal">Llega bien</option><option value="under">Llega incompleto</option><option value="repeat">El aviso llega repetido</option><option value="reorg">La red lo cancela después</option><option value="forged">Alguien intenta falsificarlo</option></select></label>
+<button>Enviar</button></form><p class="bad" id="problem" role="alert" hidden></p></section>
+<div class="head"><h2>Movimientos</h2><span class="live" id="live">Conectando…</span></div><ul id="feed"></ul>
+</main><script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const TEXT={AWAITING_PAYMENT:'Esperando el pago',DETECTED:'El pago llegó, la red lo está confirmando',SETTLED:'Pago confirmado y sumado al saldo',EXPIRED:'Venció sin recibir el pago',FAILED:'No se pudo crear la orden'};
+const WHY={UNDERPAID:'Llegó menos dinero del esperado: no se suma, queda en revisión',OVERPAID:'Llegó más dinero del esperado: no se suma, queda en revisión',LATE_PAYMENT:'El pago llegó tarde: queda en revisión',MULTIPLE_TRANSFERS:'Llegaron dos pagos para la misma orden: queda en revisión',REORG_AFTER_SETTLEMENT:'La red canceló el pago: se resta del saldo',TRANSFER_REORGED:'La red canceló el pago: se vuelve a esperar'};
+const UNIT=1000000n;
+const format=(units,decimals)=>{const n=BigInt(units),abs=(n<0n?-n:n).toString().padStart(decimals+1,'0'),rest=abs.slice(-decimals).replace(/0+$/,'').padEnd(2,'0');return (n<0n?'-':'')+abs.slice(0,-decimals).replace(/\B(?=(\d{3})+$)/g,',')+'.'+rest};
+
+/* Saldo */
+let balance=null,frame=0;
+function showBalance(total,decimals){
+  const next=BigInt(total),before=balance;if(next===before)return;balance=next;
+  if(before===null||matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)$('balance').textContent=format(next,decimals);
+  else{const start=performance.now(),run=++frame,step=now=>{if(run!==frame)return;const k=Math.min(1,(now-start)/450),cents=10n**BigInt(decimals-2),value=before+(next-before)*BigInt(Math.round(k*1000))/1000n;$('balance').textContent=format(k<1?value/cents*cents:next,decimals);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  if(before!==null){const up=next>before;$('delta').textContent=(up?'+':'')+format(next-before,decimals);$('delta').className='delta '+(up?'good':'bad')}
+}
+/* Movimientos: los que cuenta el servidor y los intentos que rechazó, que no cambian ninguna orden */
+let fromServer=[],rejected=[],seen=null;
+function showFeed(){
+  const items=[...fromServer,...rejected].sort((a,b)=>b.at-a.at||b.order-a.order).slice(0,60),known=seen;seen=new Set(items.map(i=>i.key));
+  $('feed').replaceChildren(...items.map(i=>{
+    const li=document.createElement('li'),time=document.createElement('time'),text=document.createElement('div'),small=document.createElement('small'),money=document.createElement('strong');
+    if(known&&!known.has(i.key))li.className='new';
+    time.textContent=new Date(i.at).toLocaleTimeString('es',{hour12:false});text.append(i.text,small);small.textContent=`${i.name} · ${i.code}`;money.textContent=i.money;money.className=i.tone;li.append(time,text,money);return li}));
+  if(!items.length)$('feed').innerHTML='<li><span></span><div>Presiona Iniciar o envía un pago.</div></li>';
+}
+function movement(m){
+  const money=format(m.amount,m.decimals),plus=m.status==='SETTLED',minus=m.reason==='REORG_AFTER_SETTLEMENT',problem=m.status==='ON_HOLD'||m.status==='FAILED'||m.status==='EXPIRED';
+  return{key:'s'+m.id,order:m.id,at:Date.parse(m.occurred_at),name:m.merchant_order_id,code:m.status,text:WHY[m.reason]??TEXT[m.status],money:(plus?'+':minus?'-':'')+money,tone:plus?'good':problem?'bad':''};
+}
+const reject=(name,text,code,tone)=>{rejected.unshift({key:'r'+crypto.randomUUID(),order:0,at:Date.now(),name,text,code,money:'',tone});rejected.length=Math.min(rejected.length,30);showFeed()};
+const stream=new EventSource('/demo/stream');
+stream.onopen=()=>$('live').textContent='● En vivo';stream.onerror=()=>$('live').textContent='Reconectando…';
+stream.addEventListener('snapshot',e=>{const s=JSON.parse(e.data);showBalance(s.balance.total,s.balance.decimals);fromServer=s.movements.map(movement);showFeed()});
+
+/* Un pago completo, por los endpoints reales */
+async function post(url,body,headers){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});const call=await r.json();if(!r.ok)throw new Error(call.message);return call}
+const custody=(event,forged)=>post('/demo/custody-events'+(forged?'?forged=true':''),event);
+async function pay(units,kind){
+  const id=crypto.randomUUID(),name='PAGO-'+id.slice(0,6).toUpperCase();
+  const created=await post('/demo/orders',{merchant_order_id:name,expected_amount:String(units),asset:'USDC',network:'ETHEREUM',country:'CO',webhook_url:'https://merchant.example/webhooks/payins',payer:{document_type:'CC',document_number:'1000000001',full_name:'Ada Prueba',email:'ada@example.com'}},{'Idempotency-Key':id});
+  if(created.status!==201)throw new Error(created.response.message);
+  const hash='0x'+[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const amount=kind==='under'?units*9n/10n:units;
+  const event=(type,confirmations)=>({event_id:'demo-'+crypto.randomUUID(),event_type:type,network:'ETHEREUM',tx_hash:hash,log_index:0,from_address:'0x'+'2'.repeat(40),to_address:created.response.data.deposit_address,asset:'USDC',amount:String(amount>0n?amount:1n),block_number:21000000,confirmations,occurred_at:new Date().toISOString()});
+  await sleep(900);
+  if(kind==='forged'){const answer=await custody(event('CONFIRMATIONS_UPDATED',64),true);return reject(name,'Alguien envió un aviso falso: se rechazó por su firma','HTTP '+answer.status,'bad')}
+  await custody(event('TRANSFER_DETECTED',1));await sleep(1400);
+  const final=event('CONFIRMATIONS_UPDATED',64);await custody(final);
+  if(kind==='repeat'){await sleep(1300);const answer=await custody(final);if(answer.response.data?.duplicate)reject(name,'El mismo aviso llegó otra vez: no se suma de nuevo','DUPLICADO','')}
+  if(kind==='reorg'){await sleep(2200);await custody(event('TRANSFER_REORGED',0))}
+}
+const attempt=(units,kind)=>pay(units,kind).catch(e=>problem('No se pudo enviar el pago: '+e.message));
+function problem(text){$('problem').textContent=text;$('problem').hidden=!text}
+
+$('manual').onsubmit=e=>{e.preventDefault();problem('');
+  const match=/^(\d{1,7})(?:[.,](\d{1,6}))?$/.exec($('amount').value.trim()),units=match?BigInt(match[1])*UNIT+BigInt((match[2]??'').padEnd(6,'0')):0n;
+  if(units<=0n)return problem('Escribe un monto mayor que cero, por ejemplo 25.50');
+  attempt(units,$('kind').value)};
+let timer=null;
+function next(){
+  if(document.hidden)return;
+  const dice=Math.random(),kind=dice<.8?'normal':dice<.86?'under':dice<.92?'repeat':dice<.97?'reorg':'forged';
+  attempt(BigInt(Math.floor(100+Math.random()*24900))*10000n,kind)}
+$('auto').onclick=()=>{
+  problem('');
+  if(timer){clearInterval(timer);timer=null}else{next();timer=setInterval(next,1000)}
+  $('auto').textContent=timer?'Detener':'Iniciar pagos automáticos';$('auto').className='go'+(timer?' on':'');$('auto').setAttribute('aria-pressed',!!timer)};
+</script></body></html>

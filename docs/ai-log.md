@@ -132,3 +132,16 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 **Decisión de Erick:** agregar `scripts/init-env.sh`. El agente detectó que, si alguien copiaba `.env.example` sin cambiar los valores, el servicio no arrancaba, porque exige secretos de 32 caracteres.
 
 **Validación:** en un clon nuevo, los tres comandos del README, sin editar nada, de principio a fin.
+
+## 2026-12-22 · Demostración en vivo
+
+**Decisión de Erick:** agregar una página pequeña, en tiempo real con WebFlux, con botones que llamen a los endpoints y muestren cómo cambia el pago.
+
+**Corrección de Erick:** la primera versión no era intuitiva. Pidió el saldo en grande, los movimientos debajo, un botón para iniciar varias transacciones y otro para enviar una a mano. La página se rehízo así.
+
+**Generó el agente:** la página, el flujo de SSE, el cliente que llama a los endpoints reales, su especificación y sus pruebas. Propuso limitarla al perfil `local` y dejar las claves en el servidor.
+
+**Validación:**
+- Un navegador real usó la página en escritorio y en tamaño de celular: pagos automáticos y, a mano, un pago normal, uno incompleto, uno repetido, uno cancelado por la red y uno falsificado. El saldo cambió solo cuando debía.
+- Esa revisión encontró un error: un pago en curso borraba el mensaje de monto inválido. Se corrigió.
+- `./gradlew build` sin fallos, en Windows y en un contenedor Linux.

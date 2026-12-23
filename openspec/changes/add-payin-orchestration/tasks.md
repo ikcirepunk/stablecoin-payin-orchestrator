@@ -30,3 +30,4 @@
 - [x] 5.3 WebFlux funcional, con BlockHound en las pruebas
 - [x] 5.4 Reparto de eventos con RabbitMQ
 - [x] 5.5 Lectura on-chain con web3j en redes de prueba
+- [x] 5.6 Página de demostración en vivo, solo en el perfil local
