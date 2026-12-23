@@ -17,7 +17,7 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 | Con dos transferencias revertidas una tras otra, la orden quedaba atascada en ON_HOLD | Relectura del agregado | La orden vuelve a AWAITING_PAYMENT cuando no queda ninguna transferencia vigente; se agregó el escenario a la especificación y una prueba |
 | Guardar una orden con una transferencia nueva fallaba, porque `saveAndFlush` hace `merge` sobre una entidad ya administrada | Prueba de persistencia con PostgreSQL | Se usa `flush` sobre el contexto actual |
 
-**Correcciones de Erick:** _pendiente de completar tras su revisión._
+**Correcciones de Erick:** Ninguna sobre el código en esta etapa. Definí la arquitectura de tres capas con CQRS y aprobé el plan.
 
 **Validación:**
 - `./gradlew build`: pruebas unitarias, de arquitectura y de integración con PostgreSQL real.
@@ -41,7 +41,7 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 | El dominio tenía 83 % de líneas cubiertas, sin pruebas de una transacción que cambia de bloque | Umbral de cobertura nuevo | Se agregaron pruebas de ese caso y de las invariantes; el umbral no se bajó |
 | La imagen base tenía vulnerabilidades con corrección publicada | Trivy | La imagen aplica las actualizaciones de seguridad al construirse |
 
-**Correcciones de Erick:** _pendiente de completar tras su revisión._
+**Correcciones de Erick:** Pedí agrupar los módulos dentro de `src/`, porque la raíz se veía desordenada.
 
 **Validación:**
 - `./gradlew build`, incluidas las pruebas de concurrencia de creación, acreditación, expiración y entrega de avisos.
