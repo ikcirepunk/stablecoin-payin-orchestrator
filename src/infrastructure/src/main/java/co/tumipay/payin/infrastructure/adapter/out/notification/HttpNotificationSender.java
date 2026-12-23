@@ -55,9 +55,11 @@ class HttpNotificationSender implements NotificationSender {
                 .blockOptional();
     }
 
+    /** Resuelve el nombre siempre aquí, en el hilo del worker: si la JVM no lo recordara, bloquearía el event loop. */
     private Optional<String> rejectionOf(URI uri) {
         try {
-            return properties.allowPrivateAddresses() || PublicAddressGuard.isPublic(uri.getHost())
+            boolean isPublic = PublicAddressGuard.isPublic(uri.getHost());
+            return isPublic || properties.allowPrivateAddresses()
                     ? Optional.empty()
                     : Optional.of("Destination address is not public");
         } catch (UnknownHostException e) {

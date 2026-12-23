@@ -171,10 +171,14 @@ class NotificationTest extends FlowTest {
     void severalWorkersDeliverEachMessageOnce() throws Exception {
         deliver(Event.detected(order, randomTxHash()).confirmations(REQUIRED));
         pointToTestServer();
+        List<DeliveryAttempt> attempts = new ArrayList<>();
         try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
             Callable<List<DeliveryAttempt>> worker = this::deliverNotifications;
-            pool.invokeAll(List.of(worker, worker, worker, worker, worker, worker));
+            for (var result : pool.invokeAll(List.of(worker, worker, worker, worker, worker, worker))) {
+                attempts.addAll(result.get());
+            }
         }
+        assertThat(attempts).extracting(DeliveryAttempt::error).containsOnlyNulls();
         assertThat(received).hasSize(4).extracting(Received::eventId).doesNotHaveDuplicates();
     }
 
