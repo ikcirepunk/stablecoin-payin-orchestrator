@@ -6,19 +6,17 @@ import co.tumipay.payin.application.query.getbalance.GetBalanceQuery;
 import co.tumipay.payin.domain.asset.AssetCode;
 import co.tumipay.payin.domain.merchant.MerchantId;
 import co.tumipay.payin.infrastructure.bus.ReactiveBus;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 
 @Component
+@RequiredArgsConstructor
 class BalanceHandler {
 
     private final ReactiveBus bus;
-
-    BalanceHandler(ReactiveBus bus) {
-        this.bus = bus;
-    }
 
     Mono<ServerResponse> get(MerchantId merchant, ServerRequest request) {
         return Mono.fromSupplier(() -> new AssetCode(request.pathVariable("asset")))

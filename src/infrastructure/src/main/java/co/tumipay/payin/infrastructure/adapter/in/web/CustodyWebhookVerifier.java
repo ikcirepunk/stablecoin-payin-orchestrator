@@ -5,21 +5,18 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 
 @Component
+@RequiredArgsConstructor
 class CustodyWebhookVerifier {
 
     private static final Pattern EPOCH_SECONDS = Pattern.compile("[0-9]{1,11}");
 
     private final CustodyWebhookProperties properties;
     private final Clock clock;
-
-    CustodyWebhookVerifier(CustodyWebhookProperties properties, Clock clock) {
-        this.properties = properties;
-        this.clock = clock;
-    }
 
     /** No distingue la causa del rechazo, para no orientar a quien intente falsificar un evento. */
     void verify(ServerRequest request, byte[] body) {

@@ -22,6 +22,11 @@ dependencies {
     }
     runtimeOnly("org.postgresql:postgresql")
 
+    // Lombok solo trabaja al compilar: no viaja en el jar ni entra en domain o application.
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor(platform(libs.spring.boot.bom))
+    annotationProcessor("org.projectlombok:lombok")
+
     testImplementation("org.springframework.boot:spring-boot-starter-webflux-test")
     testRuntimeOnly(libs.blockhound)
     testImplementation("org.springframework.boot:spring-boot-testcontainers")

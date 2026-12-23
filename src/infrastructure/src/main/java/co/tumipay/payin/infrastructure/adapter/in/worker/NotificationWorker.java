@@ -3,8 +3,8 @@ package co.tumipay.payin.infrastructure.adapter.in.worker;
 import co.tumipay.payin.application.command.notifymerchant.DeliverNotificationCommand;
 import co.tumipay.payin.application.command.notifymerchant.DeliveryAttempt;
 import co.tumipay.payin.infrastructure.bus.ReactiveBus;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.event.Level;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -12,17 +12,12 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 class NotificationWorker {
-
-    private static final Logger log = LoggerFactory.getLogger(NotificationWorker.class);
 
     private final ReactiveBus bus;
     private final WorkerProperties properties;
-
-    NotificationWorker(ReactiveBus bus, WorkerProperties properties) {
-        this.bus = bus;
-        this.properties = properties;
-    }
 
     @Scheduled(fixedDelayString = "${payin.workers.poll-interval}")
     Flux<DeliveryAttempt> deliverPendingNotifications() {

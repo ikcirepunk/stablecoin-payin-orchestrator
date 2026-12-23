@@ -6,6 +6,7 @@ import co.tumipay.payin.infrastructure.reactive.Blocking;
 import co.tumipay.payin.infrastructure.security.ApiKeyHasher;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.HandlerFunction;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -17,15 +18,12 @@ import reactor.core.publisher.Mono;
  * parámetro, olvidar la autenticación no compila. Se verifica antes de leer el cuerpo.
  */
 @Component
+@RequiredArgsConstructor
 class MerchantAccess {
 
     private static final String HEADER = "X-Api-Key";
 
     private final MerchantRepository merchants;
-
-    MerchantAccess(MerchantRepository merchants) {
-        this.merchants = merchants;
-    }
 
     HandlerFunction<ServerResponse> only(BiFunction<MerchantId, ServerRequest, Mono<ServerResponse>> handler) {
         return request -> merchantOf(request).flatMap(merchant -> handler.apply(merchant, request));

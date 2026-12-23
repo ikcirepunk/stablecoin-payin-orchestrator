@@ -8,9 +8,14 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "deposit_addresses")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DepositAddressEntity {
 
     @Id
@@ -26,9 +31,6 @@ public class DepositAddressEntity {
     private String provider;
     private String providerReference;
 
-    protected DepositAddressEntity() {
-    }
-
     public DepositAddressEntity(
             PayinOrderEntity payin, String networkCode, String address, String provider, String providerReference) {
         this.payin = payin;
@@ -36,17 +38,5 @@ public class DepositAddressEntity {
         this.address = address;
         this.provider = provider;
         this.providerReference = providerReference;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public String getProvider() {
-        return provider;
-    }
-
-    public String getProviderReference() {
-        return providerReference;
     }
 }

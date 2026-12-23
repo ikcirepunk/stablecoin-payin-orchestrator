@@ -23,6 +23,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Exige una transacción abierta: el caso de uso decide sus límites. */
 @Repository
 @Transactional(propagation = Propagation.MANDATORY)
+@RequiredArgsConstructor
 class JpaPayinOrderRepository implements PayinOrderRepository {
 
     private static final String MERCHANT_ORDER_CONSTRAINT = "uq_payin_orders_merchant_order";
@@ -42,16 +44,6 @@ class JpaPayinOrderRepository implements PayinOrderRepository {
     private final EntityManager entityManager;
     private final JdbcClient jdbc;
     private final StatusNotificationWriter notifications;
-
-    JpaPayinOrderRepository(
-            PayinOrderJpaRepository orders, AssetNetworkJpaRepository assetNetworks,
-            EntityManager entityManager, JdbcClient jdbc, StatusNotificationWriter notifications) {
-        this.orders = orders;
-        this.assetNetworks = assetNetworks;
-        this.entityManager = entityManager;
-        this.jdbc = jdbc;
-        this.notifications = notifications;
-    }
 
     @Override
     public void add(PayinOrder order) {

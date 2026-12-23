@@ -31,11 +31,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "payin_orders")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PayinOrderEntity {
 
     @Id
@@ -89,9 +94,6 @@ public class PayinOrderEntity {
     @OneToMany(mappedBy = "payin", cascade = CascadeType.PERSIST)
     private List<OnchainTransactionEntity> transactions = new ArrayList<>();
 
-    protected PayinOrderEntity() {
-    }
-
     public PayinOrderEntity(PayinOrder order, PayerEntity payer, AssetNetworkEntity assetNetwork) {
         PayinDetails details = order.details();
         this.id = details.id().value();
@@ -133,81 +135,5 @@ public class PayinOrderEntity {
         return new DepositAddressEntity(
                 this, assetNetwork.getNetworkCode(), address.address().value(), address.provider(),
                 address.providerReference());
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getMerchantId() {
-        return merchantId;
-    }
-
-    public String getMerchantOrderId() {
-        return merchantOrderId;
-    }
-
-    public PayerEntity getPayer() {
-        return payer;
-    }
-
-    public String getPayerWalletAddress() {
-        return payerWalletAddress;
-    }
-
-    public AssetNetworkEntity getAssetNetwork() {
-        return assetNetwork;
-    }
-
-    public BigInteger getExpectedAmount() {
-        return expectedAmount;
-    }
-
-    public int getRequiredConfirmations() {
-        return requiredConfirmations;
-    }
-
-    public String getCountryCode() {
-        return countryCode;
-    }
-
-    public String getWebhookUrl() {
-        return webhookUrl;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public PayinStatus getStatus() {
-        return status;
-    }
-
-    public StatusReason getStatusReason() {
-        return statusReason;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getExpiresAt() {
-        return expiresAt;
-    }
-
-    public Long getVersion() {
-        return version;
-    }
-
-    public Map<String, String> getMetadata() {
-        return metadata;
-    }
-
-    public DepositAddressEntity getDepositAddress() {
-        return depositAddress;
-    }
-
-    public List<OnchainTransactionEntity> getTransactions() {
-        return transactions;
     }
 }

@@ -12,11 +12,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
 @Entity
 @Immutable
 @Table(name = "payin_status_history")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class StatusHistoryEntity {
 
     @Id
@@ -35,9 +38,6 @@ public class StatusHistoryEntity {
 
     private UUID onchainTransactionId;
     private Instant occurredAt;
-
-    protected StatusHistoryEntity() {
-    }
 
     public StatusHistoryEntity(UUID payinId, StatusChange change, UUID onchainTransactionId) {
         this.payinId = payinId;

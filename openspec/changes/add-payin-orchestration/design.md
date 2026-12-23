@@ -13,6 +13,9 @@ Servicio nuevo que mueve saldo a partir de eventos que no controla. La prioridad
 ### Tres módulos Gradle
 `domain`, `application` e `infrastructure`. Un paquete por capa habría sido más simple, pero permitiría importar Spring desde el dominio y descubrirlo tarde. Con módulos, ese código no compila.
 
+### Lombok solo en infraestructura
+Genera constructores, getters y loggers al compilar, y no viaja en el jar. El dominio y la aplicación siguen en Java puro, con `record` para los datos. `@Data` se descartó: agrega setters, compara entidades JPA por todos sus campos y su `toString` podría llevar datos del pagador a los logs. `lombok.config` hace fallar la compilación si alguien lo usa.
+
 ### CQRS sobre una sola base
 Los commands usan el agregado y JPA; las queries leen vistas con SQL directo. No hay base de lectura separada: agregaría retraso y otra fuente de verdad, sin un volumen que lo justifique.
 

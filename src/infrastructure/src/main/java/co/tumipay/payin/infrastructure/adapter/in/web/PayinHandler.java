@@ -13,26 +13,22 @@ import java.net.URI;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 class PayinHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(PayinHandler.class);
     private static final Pattern IDEMPOTENCY_KEY = Pattern.compile("[A-Za-z0-9_-]{8,128}");
 
     private final ReactiveBus bus;
     private final RequestBody body;
-
-    PayinHandler(ReactiveBus bus, RequestBody body) {
-        this.bus = bus;
-        this.body = body;
-    }
 
     /** La orden registrada, tal como la verá el comercio. */
     private record Registered(PayinView payin, boolean replayed) {

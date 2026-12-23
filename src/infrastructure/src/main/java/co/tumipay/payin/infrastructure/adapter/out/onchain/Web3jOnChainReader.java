@@ -12,9 +12,8 @@ import java.math.BigInteger;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import okhttp3.OkHttpClient;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.web3j.protocol.Web3j;
 import org.web3j.protocol.core.Request;
@@ -23,9 +22,8 @@ import org.web3j.protocol.core.methods.response.TransactionReceipt;
 import org.web3j.protocol.http.HttpService;
 
 @Component
+@Slf4j
 class Web3jOnChainReader implements OnChainReader {
-
-    private static final Logger log = LoggerFactory.getLogger(Web3jOnChainReader.class);
 
     private final Map<String, Web3j> nodes;
 

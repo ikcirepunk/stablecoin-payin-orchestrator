@@ -21,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,13 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
 /** JDBC y no JPA: el ledger solo inserta, y así ninguna entidad administrada puede terminar en un UPDATE. */
 @Repository
 @Transactional(propagation = Propagation.MANDATORY)
+@RequiredArgsConstructor
 class JdbcLedgerRepository implements LedgerRepository {
 
     private final JdbcClient jdbc;
-
-    JdbcLedgerRepository(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     @Override
     public void append(JournalEntry entry) {

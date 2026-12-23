@@ -14,21 +14,19 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
+@RequiredArgsConstructor
 class JdbcCustodyEventInbox implements CustodyEventInbox {
 
     private static final int MAX_ERROR_LENGTH = 500;
 
     private final JdbcClient jdbc;
-
-    JdbcCustodyEventInbox(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     @Override
     public boolean store(CustodyEvent event, String rawPayload, String correlationId, Instant receivedAt) {

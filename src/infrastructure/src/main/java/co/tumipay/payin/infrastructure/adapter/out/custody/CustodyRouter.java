@@ -11,15 +11,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /** Elige el proveedor según la red. Un proveedor desconocido en la configuración impide el arranque. */
 @Component
+@Slf4j
 class CustodyRouter implements CustodyProvider {
-
-    private static final Logger log = LoggerFactory.getLogger(CustodyRouter.class);
 
     private final Map<String, CustodyAdapter> adapterByNetwork = new HashMap<>();
     private final Map<String, ResilientCall> callByProvider = new HashMap<>();

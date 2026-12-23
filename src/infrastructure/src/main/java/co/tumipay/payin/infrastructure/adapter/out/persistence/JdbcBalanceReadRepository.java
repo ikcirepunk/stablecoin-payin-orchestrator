@@ -4,17 +4,15 @@ import co.tumipay.payin.application.query.getbalance.BalanceReadRepository;
 import co.tumipay.payin.domain.asset.AssetCode;
 import co.tumipay.payin.domain.merchant.MerchantId;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@RequiredArgsConstructor
 class JdbcBalanceReadRepository implements BalanceReadRepository {
 
     private final JdbcClient jdbc;
-
-    JdbcBalanceReadRepository(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     /** Suma el ledger en cada consulta. Incluye redes deshabilitadas: dejar de ofrecerlas no borra su saldo. */
     @Override

@@ -4,17 +4,15 @@ import co.tumipay.payin.domain.merchant.MerchantId;
 import co.tumipay.payin.domain.merchant.MerchantRepository;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@RequiredArgsConstructor
 class JdbcMerchantRepository implements MerchantRepository {
 
     private final JdbcClient jdbc;
-
-    JdbcMerchantRepository(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     @Override
     public Optional<MerchantId> findActiveByApiKeyHash(String apiKeyHash) {

@@ -6,28 +6,23 @@ import co.tumipay.payin.application.command.custodyevent.ReceiveCustodyEventComm
 import co.tumipay.payin.domain.custody.CustodyEvent;
 import co.tumipay.payin.infrastructure.bus.ReactiveBus;
 import java.nio.charset.StandardCharsets;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 class CustodyWebhookHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(CustodyWebhookHandler.class);
     private static final int MAX_BODY_BYTES = 64 * 1024;
 
     private final CustodyWebhookVerifier verifier;
     private final ReactiveBus bus;
     private final RequestBody body;
-
-    CustodyWebhookHandler(CustodyWebhookVerifier verifier, ReactiveBus bus, RequestBody body) {
-        this.verifier = verifier;
-        this.bus = bus;
-        this.body = body;
-    }
 
     record Receipt(String eventId, boolean duplicate) {
     }

@@ -1,14 +1,12 @@
 package co.tumipay.payin.infrastructure.adapter.in.worker;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /** Repite una tarea en varios carriles hasta que no quede trabajo. */
+@Slf4j
 final class Drain {
-
-    private static final Logger log = LoggerFactory.getLogger(Drain.class);
 
     private Drain() {
     }

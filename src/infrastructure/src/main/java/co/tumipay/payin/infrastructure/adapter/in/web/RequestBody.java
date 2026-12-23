@@ -5,6 +5,7 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import java.util.Optional;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.MediaType;
@@ -15,15 +16,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Lee el cuerpo y solo entrega objetos que ya pasaron la validación. */
 @Component
+@RequiredArgsConstructor
 class RequestBody {
 
     private final JsonMapper json;
     private final Validator validator;
-
-    RequestBody(JsonMapper json, Validator validator) {
-        this.json = json;
-        this.validator = validator;
-    }
 
     <T> Mono<T> read(ServerRequest request, Class<T> type) {
         return request.bodyToMono(type)

@@ -218,6 +218,7 @@ stateDiagram-v2
 - **La orden contiene sus transferencias.** Todos sus eventos compiten por una misma versión, y los duplicados, reorgs y pagos múltiples se resuelven en un solo lugar.
 - **WebFlux en los bordes, JPA y JDBC adentro.** HTTP, workers y avisos son flujos declarativos; los casos de uso siguen siendo Java sin Reactor. El acceso a datos bloquea, así que corre en hilos propios y nunca en el event loop.
 - **RabbitMQ reparte, PostgreSQL recuerda.** Un evento primero se guarda y después se publica solo su identificador. Si la cola falla o pierde un mensaje, el evento sigue pendiente y se publica otra vez; si lo repite, no se procesa dos veces.
+- **Records para los datos, Lombok solo en infraestructura.** Quita constructores, getters y loggers repetidos. `@Data` y `@Setter` están bloqueados en `lombok.config`, porque un setter saltaría las reglas de la orden.
 - **Nada externo dentro de una transacción.** Ni custodia ni el webhook del comercio retienen una conexión a la base.
 - **La base repite las reglas críticas.** Rechaza asientos descuadrados, cambios al ledger y una segunda acreditación, aunque falle el código.
 

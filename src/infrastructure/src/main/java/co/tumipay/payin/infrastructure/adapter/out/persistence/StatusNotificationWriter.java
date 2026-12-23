@@ -5,6 +5,7 @@ import co.tumipay.payin.domain.payin.StatusChange;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -16,17 +17,13 @@ import tools.jackson.databind.json.JsonMapper;
  * así que ningún caso de uso puede cambiar un estado y olvidar el aviso.
  */
 @Component
+@RequiredArgsConstructor
 class StatusNotificationWriter {
 
     private static final String EVENT_TYPE = "payin.status_changed";
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
-
-    StatusNotificationWriter(JdbcClient jdbc, JsonMapper json) {
-        this.jdbc = jdbc;
-        this.json = json;
-    }
 
     /** Sin datos del pagador: el comercio ya los tiene y viajarían fuera del servicio en cada aviso. */
     record Payload(

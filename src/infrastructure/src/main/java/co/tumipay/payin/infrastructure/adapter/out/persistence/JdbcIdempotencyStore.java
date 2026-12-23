@@ -7,19 +7,17 @@ import co.tumipay.payin.domain.payin.PayinId;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
+@RequiredArgsConstructor
 class JdbcIdempotencyStore implements IdempotencyStore {
 
     private final JdbcClient jdbc;
-
-    JdbcIdempotencyStore(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     /** ON CONFLICT espera a la transacción que tenga la clave: si confirma no inserta; si se revierte, inserta. */
     @Override

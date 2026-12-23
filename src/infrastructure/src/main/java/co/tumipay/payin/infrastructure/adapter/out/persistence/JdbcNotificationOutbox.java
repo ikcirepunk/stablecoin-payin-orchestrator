@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -16,13 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 /** El número de intento identifica la reserva: un proceso que perdió la suya no altera el resultado de otro. */
 @Repository
 @Transactional(propagation = Propagation.MANDATORY)
+@RequiredArgsConstructor
 class JdbcNotificationOutbox implements NotificationOutbox {
 
     private final JdbcClient jdbc;
-
-    JdbcNotificationOutbox(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     @Override
     public Optional<PendingNotification> claimNext(Instant now, Instant leaseUntil) {

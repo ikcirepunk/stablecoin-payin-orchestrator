@@ -9,10 +9,12 @@ import co.tumipay.payin.domain.asset.NetworkCode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@RequiredArgsConstructor
 class JdbcAssetNetworkRepository implements AssetNetworkRepository {
 
     private static final String SELECT = """
@@ -23,10 +25,6 @@ class JdbcAssetNetworkRepository implements AssetNetworkRepository {
             """;
 
     private final JdbcClient jdbc;
-
-    JdbcAssetNetworkRepository(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     @Override
     public Optional<AssetNetwork> findEnabled(AssetNetworkKey key) {

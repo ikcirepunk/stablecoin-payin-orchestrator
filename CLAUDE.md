@@ -14,6 +14,7 @@ Los módulos están en `src/`.
 - HTTP con WebFlux funcional: las rutas se declaran en `ApiRoutes` y los handlers son cadenas de `Mono`, sin `subscribe()` ni `block()`.
 - Todo acceso bloqueante pasa por `Blocking` o `ReactiveBus`. Si BlockHound falla, se mueve o se elimina la llamada; no se silencia.
 - Reactor no entra en `domain` ni en `application`.
+- Lombok solo en `infrastructure`: `@RequiredArgsConstructor`, `@Getter`, `@NoArgsConstructor` y `@Slf4j`. `@Data` y `@Setter` no compilan. Para datos se usa `record`.
 - Un command cambia estado y devuelve lo mínimo. Una query nunca escribe y devuelve vistas, no agregados.
 - El dominio no conoce HTTP: lanza `DomainException` con un `ErrorCode`; la traducción ocurre en `adapter/in/web`.
 

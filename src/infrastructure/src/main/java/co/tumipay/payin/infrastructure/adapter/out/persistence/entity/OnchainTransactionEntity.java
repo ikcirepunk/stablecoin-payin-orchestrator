@@ -15,9 +15,14 @@ import co.tumipay.payin.domain.onchain.TransferStatus;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "onchain_transactions")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OnchainTransactionEntity {
 
     @Id
@@ -48,9 +53,6 @@ public class OnchainTransactionEntity {
     private boolean allocated;
     private Instant lastEventAt;
 
-    protected OnchainTransactionEntity() {
-    }
-
     public OnchainTransactionEntity(PayinOrderEntity payin, OnChainTransfer transfer) {
         this.id = UUID.randomUUID();
         this.payin = payin;
@@ -73,49 +75,5 @@ public class OnchainTransactionEntity {
 
     public boolean represents(TransferKey key) {
         return txHash.equals(key.txHash()) && logIndex == key.logIndex();
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public String getTxHash() {
-        return txHash;
-    }
-
-    public int getLogIndex() {
-        return logIndex;
-    }
-
-    public String getFromAddress() {
-        return fromAddress;
-    }
-
-    public String getToAddress() {
-        return toAddress;
-    }
-
-    public BigInteger getAmount() {
-        return amount;
-    }
-
-    public long getBlockNumber() {
-        return blockNumber;
-    }
-
-    public int getConfirmations() {
-        return confirmations;
-    }
-
-    public TransferStatus getStatus() {
-        return status;
-    }
-
-    public boolean isAllocated() {
-        return allocated;
-    }
-
-    public Instant getLastEventAt() {
-        return lastEventAt;
     }
 }

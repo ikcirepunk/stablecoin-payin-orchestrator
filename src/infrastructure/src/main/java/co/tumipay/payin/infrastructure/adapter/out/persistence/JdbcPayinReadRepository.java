@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
@@ -19,13 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Lectura directa a vistas, sin pasar por el agregado. */
 @Repository
+@RequiredArgsConstructor
 class JdbcPayinReadRepository implements PayinReadRepository {
 
     private final JdbcClient jdbc;
-
-    JdbcPayinReadRepository(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
 
     /** REPEATABLE_READ: la orden, sus transacciones y su historial corresponden al mismo instante. */
     @Override

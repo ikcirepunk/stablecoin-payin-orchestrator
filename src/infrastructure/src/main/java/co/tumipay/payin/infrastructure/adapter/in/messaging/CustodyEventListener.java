@@ -5,8 +5,8 @@ import co.tumipay.payin.application.command.custodyevent.ProcessedCustodyEvent;
 import co.tumipay.payin.application.shared.CommandBus;
 import co.tumipay.payin.infrastructure.messaging.CustodyEventsQueue;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.event.Level;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
@@ -16,15 +16,11 @@ import org.springframework.stereotype.Component;
  * Si algo falla, el mensaje se descarta: el evento sigue pendiente en el inbox y se publica de nuevo.
  */
 @Component
+@RequiredArgsConstructor
+@Slf4j
 class CustodyEventListener {
 
-    private static final Logger log = LoggerFactory.getLogger(CustodyEventListener.class);
-
     private final CommandBus commands;
-
-    CustodyEventListener(CommandBus commands) {
-        this.commands = commands;
-    }
 
     @RabbitListener(
             id = CustodyEventsQueue.NAME, queues = CustodyEventsQueue.NAME,

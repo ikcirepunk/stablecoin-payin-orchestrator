@@ -8,8 +8,8 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.http.InvalidMediaTypeException;
@@ -26,15 +26,11 @@ import tools.jackson.databind.json.JsonMapper;
 /** Traduce cualquier error al sobre del API. Se ejecuta antes que el manejador predeterminado de Spring Boot. */
 @Component
 @Order(-2)
+@RequiredArgsConstructor
+@Slf4j
 class ApiErrorHandler implements WebExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(ApiErrorHandler.class);
-
     private final JsonMapper json;
-
-    ApiErrorHandler(JsonMapper json) {
-        this.json = json;
-    }
 
     record FieldProblem(String field, String message) {
     }
