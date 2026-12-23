@@ -93,3 +93,20 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 - Con el servicio en Docker se leyeron transferencias reales de Ethereum Sepolia y Polygon Amoy.
 - OpenSpec en modo estricto, validador de OpenAPI y Trivy sobre la imagen, sin hallazgos.
 - Los logs no contienen secretos, datos personales ni la dirección del nodo.
+
+## 2026-12-22 · Lombok en infraestructura
+
+**Decisión de Erick:** usar Lombok para quitar código repetitivo. El agente propuso limitarlo a `infrastructure` y bloquear `@Data` y `@Setter`, porque los setters saltarían la máquina de estados.
+
+**Generó el agente:** la configuración, el cambio en 32 clases y la comprobación de que `@Data` no compila. Cada constructor se reemplazó solo si el orden de sus parámetros coincidía con el de los campos.
+
+**Errores del agente detectados y corregidos durante el trabajo:**
+
+| Error | Cómo se detectó | Corrección |
+|---|---|---|
+| El primer aviso a un comercio podía hacer la consulta DNS en el event loop. Venía de antes de Lombok y solo fallaba si ninguna otra prueba había enviado un aviso antes | Falló una prueba en el contenedor Linux; ejecutada sola, falló seis de seis veces | El nombre se resuelve siempre en el hilo del worker, y la prueba ahora muestra el motivo del fallo |
+
+**Validación:**
+- La prueba que fallaba, ejecutada sola en Linux: cinco de cinco veces en verde.
+- `./gradlew build`: 294 pruebas, sin fallos, en Windows y en un contenedor Linux.
+- `docker compose up` y `scripts/demo.sh` de principio a fin.
