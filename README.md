@@ -277,7 +277,7 @@ Se configuran en la tabla `networks`. Cada orden guarda el umbral vigente al cre
 | Validación de OpenSpec y OpenAPI | Documentación que no corresponde | CI |
 | gitleaks y Trivy | Secretos en el historial; dependencias vulnerables | CI |
 
-Todo cambio entra por pull request con CI en verde y revisión de otra persona. La especificación se actualiza antes que el código, según [CLAUDE.md](CLAUDE.md).
+En un equipo, todo cambio entraría por pull request, con CI en verde y revisión de otra persona. Esta prueba la desarrolló una sola persona, con commits directos en `main`. La especificación se actualiza antes que el código, según [CLAUDE.md](CLAUDE.md).
 
 ### Integración continua
 
