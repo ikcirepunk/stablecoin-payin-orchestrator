@@ -126,3 +126,9 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 **Generó el agente:** los paquetes `model`, `enums`, `port` y `exception` en cada concepto, y una prueba de ArchUnit que mantiene ese orden. No cambia ninguna regla de negocio.
 
 **Validación:** `./gradlew build` sin fallos, en Windows y en un contenedor Linux, y `scripts/demo.sh` de principio a fin.
+
+## 2026-12-22 · Preparación del entorno
+
+**Decisión de Erick:** agregar `scripts/init-env.sh`. El agente detectó que, si alguien copiaba `.env.example` sin cambiar los valores, el servicio no arrancaba, porque exige secretos de 32 caracteres.
+
+**Validación:** en un clon nuevo, los tres comandos del README, sin editar nada, de principio a fin.

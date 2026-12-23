@@ -3,8 +3,8 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: payin
-      POSTGRES_USER: ${DB_USERNAME:?copia .env.example a .env}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?copia .env.example a .env}
+      POSTGRES_USER: ${DB_USERNAME:?ejecuta scripts/init-env.sh}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?ejecuta scripts/init-env.sh}
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:

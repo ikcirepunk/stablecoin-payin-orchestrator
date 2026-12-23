@@ -6,15 +6,15 @@ Java 21 · Spring Boot 4 con WebFlux funcional · PostgreSQL 17 · RabbitMQ 4 ·
 
 ## Ejecutar
 
-Requisito: Docker.
+Requisitos: Docker y una terminal con `bash`, `curl` y `openssl`. En Windows, Git Bash ya los incluye.
 
 ```bash
-cp .env.example .env          # reemplaza los valores; genera cada secreto con: openssl rand -hex 32
+scripts/init-env.sh           # crea .env con secretos aleatorios; no toca uno existente
 docker compose up -d --build --wait
 scripts/demo.sh
 ```
 
-[demo.sh](scripts/demo.sh) recorre el servicio con `curl`: crea una orden, la paga, repite un evento, comprueba que se acreditó una sola vez, simula un reorg y muestra el saldo antes y después. En Windows se ejecuta desde Git Bash.
+[demo.sh](scripts/demo.sh) recorre el servicio con `curl`: crea una orden, la paga, repite un evento, comprueba que se acreditó una sola vez, simula un reorg y muestra el saldo antes y después.
 
 Para desarrollar, con JDK 21:
 
