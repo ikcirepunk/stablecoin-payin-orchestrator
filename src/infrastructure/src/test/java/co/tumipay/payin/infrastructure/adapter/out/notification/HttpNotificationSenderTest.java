@@ -2,7 +2,7 @@ package co.tumipay.payin.infrastructure.adapter.out.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import co.tumipay.payin.application.command.notifymerchant.PendingNotification;
+import co.tumipay.payin.application.command.notifymerchant.model.PendingNotification;
 import co.tumipay.payin.domain.merchant.model.MerchantId;
 import co.tumipay.payin.domain.payin.model.PayinId;
 import com.sun.net.httpserver.HttpServer;

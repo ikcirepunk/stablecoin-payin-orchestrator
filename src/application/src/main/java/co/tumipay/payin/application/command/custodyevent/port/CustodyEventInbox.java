@@ -1,4 +1,4 @@
-package co.tumipay.payin.application.command.custodyevent;
+package co.tumipay.payin.application.command.custodyevent.port;
 
 import co.tumipay.payin.domain.custody.model.CustodyEvent;
 import co.tumipay.payin.domain.payin.model.PayinId;

@@ -11,6 +11,7 @@ Los módulos están en `src/`.
 - `domain`: Java puro. Sin dependencias en `build.gradle.kts`. Aquí viven agregados, value objects, enums y puertos.
   Un paquete por concepto de negocio (`payin`, `ledger`...) y, dentro, `model`, `enums`, `port` y `exception`.
 - `application`: solo depende de `domain`. Casos de uso separados en `command` y `query`. Sin anotaciones de framework.
+  En la raíz de cada caso de uso, solo el command o query, su handler y su resultado; lo demás, en `port`, `model`, `service` y `exception`.
 - `infrastructure`: Spring, JPA, HTTP y configuración. Los handlers se conectan en `config`, no con `@Component`.
 - HTTP con WebFlux funcional: las rutas se declaran en `ApiRoutes` y los handlers son cadenas de `Mono`, sin `subscribe()` ni `block()`.
 - Todo acceso bloqueante pasa por `Blocking` o `ReactiveBus`. Si BlockHound falla, se mueve o se elimina la llamada; no se silencia.

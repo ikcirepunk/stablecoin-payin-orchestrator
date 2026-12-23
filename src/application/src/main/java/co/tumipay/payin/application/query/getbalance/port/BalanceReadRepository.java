@@ -1,4 +1,4 @@
-package co.tumipay.payin.application.query.getbalance;
+package co.tumipay.payin.application.query.getbalance.port;
 
 import co.tumipay.payin.domain.asset.model.AssetCode;
 import co.tumipay.payin.domain.merchant.model.MerchantId;

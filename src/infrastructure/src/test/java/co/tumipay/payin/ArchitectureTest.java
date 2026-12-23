@@ -36,6 +36,17 @@ class ArchitectureTest {
     }
 
     @Test
+    void eachUseCaseKeepsItsPortsAndExceptionsApart() {
+        String[] useCases = {ROOT + ".application.command..", ROOT + ".application.query.."};
+        classes().that().resideInAnyPackage(useCases).and().areTopLevelClasses().and().areInterfaces()
+                .should().resideInAPackage("..port").check(CODE);
+        classes().that().resideInAnyPackage(useCases).and().areAssignableTo(RuntimeException.class)
+                .should().resideInAPackage("..exception").check(CODE);
+        classes().that().resideInAnyPackage(useCases).and().haveSimpleNameEndingWith("Handler")
+                .should().resideInAnyPackage("..command.*", "..query.*").check(CODE);
+    }
+
+    @Test
     void theApplicationDependsOnlyOnTheDomain() {
         classes().that().resideInAPackage(ROOT + ".application..")
                 .should().onlyDependOnClassesThat()

@@ -1,4 +1,4 @@
-package co.tumipay.payin.application.command.createpayin;
+package co.tumipay.payin.application.command.createpayin.exception;
 
 import co.tumipay.payin.domain.shared.enums.ErrorCode;
 import co.tumipay.payin.domain.shared.exception.DomainException;

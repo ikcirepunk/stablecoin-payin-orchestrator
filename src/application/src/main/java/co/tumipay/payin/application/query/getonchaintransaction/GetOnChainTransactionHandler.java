@@ -1,5 +1,6 @@
 package co.tumipay.payin.application.query.getonchaintransaction;
 
+import co.tumipay.payin.application.query.getonchaintransaction.port.OnChainReader;
 import co.tumipay.payin.application.shared.QueryHandler;
 import co.tumipay.payin.domain.onchain.exception.NetworkNotReadableException;
 import co.tumipay.payin.domain.onchain.exception.OnChainTransactionNotFoundException;

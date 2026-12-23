@@ -1,5 +1,6 @@
 package co.tumipay.payin.application.query.getpayin;
 
+import co.tumipay.payin.application.query.getpayin.port.PayinReadRepository;
 import co.tumipay.payin.application.shared.QueryHandler;
 import co.tumipay.payin.domain.payin.exception.PayinNotFoundException;
 

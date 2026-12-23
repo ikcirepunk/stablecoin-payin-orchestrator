@@ -1,6 +1,6 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
-import co.tumipay.payin.application.query.getbalance.BalanceReadRepository;
+import co.tumipay.payin.application.query.getbalance.port.BalanceReadRepository;
 import co.tumipay.payin.domain.asset.model.AssetCode;
 import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.util.List;

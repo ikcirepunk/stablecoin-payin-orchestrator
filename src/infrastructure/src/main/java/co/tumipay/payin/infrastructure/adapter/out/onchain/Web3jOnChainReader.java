@@ -1,8 +1,8 @@
 package co.tumipay.payin.infrastructure.adapter.out.onchain;
 
-import co.tumipay.payin.application.query.getonchaintransaction.OnChainReader;
 import co.tumipay.payin.application.query.getonchaintransaction.OnChainTransactionView;
 import co.tumipay.payin.application.query.getonchaintransaction.OnChainTransactionView.Status;
+import co.tumipay.payin.application.query.getonchaintransaction.port.OnChainReader;
 import co.tumipay.payin.domain.asset.model.NetworkCode;
 import co.tumipay.payin.domain.onchain.exception.BlockchainUnavailableException;
 import jakarta.annotation.PreDestroy;

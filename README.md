@@ -139,7 +139,7 @@ flowchart LR
 | Módulo | Contiene | Depende de |
 |---|---|---|
 | [domain](src/domain) | Agregados, value objects, enums, puertos y excepciones, en Java puro. Un paquete por concepto de negocio | nada |
-| [application](src/application) | Casos de uso, separados en `command` y `query` | domain |
+| [application](src/application) | Casos de uso, separados en `command` y `query`. En la raíz de cada uno, el command o query, su handler y su resultado; lo demás, en subpaquetes | domain |
 | [infrastructure](src/infrastructure) | Spring Boot, HTTP, persistencia, custodia, workers y configuración | application |
 
 ### De un evento a un saldo

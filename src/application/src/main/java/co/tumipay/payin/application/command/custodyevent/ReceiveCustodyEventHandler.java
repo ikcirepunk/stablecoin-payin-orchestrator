@@ -1,5 +1,6 @@
 package co.tumipay.payin.application.command.custodyevent;
 
+import co.tumipay.payin.application.command.custodyevent.port.CustodyEventInbox;
 import co.tumipay.payin.application.shared.CommandHandler;
 import java.time.Clock;
 

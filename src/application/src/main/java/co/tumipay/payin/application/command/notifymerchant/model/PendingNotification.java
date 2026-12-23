@@ -1,4 +1,4 @@
-package co.tumipay.payin.application.command.notifymerchant;
+package co.tumipay.payin.application.command.notifymerchant.model;
 
 import co.tumipay.payin.domain.merchant.model.MerchantId;
 import co.tumipay.payin.domain.payin.model.PayinId;

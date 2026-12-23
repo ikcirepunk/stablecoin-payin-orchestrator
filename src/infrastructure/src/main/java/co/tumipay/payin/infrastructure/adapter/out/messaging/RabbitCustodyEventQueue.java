@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.out.messaging;
 
-import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox.ReservedEvent;
-import co.tumipay.payin.application.command.custodyevent.CustodyEventQueue;
+import co.tumipay.payin.application.command.custodyevent.port.CustodyEventInbox.ReservedEvent;
+import co.tumipay.payin.application.command.custodyevent.port.CustodyEventQueue;
 import co.tumipay.payin.infrastructure.messaging.CustodyEventsQueue;
 import java.time.Duration;
 import org.springframework.amqp.core.Message;

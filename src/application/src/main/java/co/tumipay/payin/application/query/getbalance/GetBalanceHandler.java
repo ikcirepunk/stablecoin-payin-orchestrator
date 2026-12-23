@@ -1,7 +1,8 @@
 package co.tumipay.payin.application.query.getbalance;
 
-import co.tumipay.payin.application.query.getbalance.BalanceReadRepository.NetworkBalance;
 import co.tumipay.payin.application.query.getbalance.BalanceView.NetworkBalanceView;
+import co.tumipay.payin.application.query.getbalance.port.BalanceReadRepository;
+import co.tumipay.payin.application.query.getbalance.port.BalanceReadRepository.NetworkBalance;
 import co.tumipay.payin.application.shared.QueryHandler;
 import co.tumipay.payin.domain.asset.exception.AssetNotFoundException;
 import java.math.BigInteger;

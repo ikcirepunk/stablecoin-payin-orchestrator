@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.out.notification;
 
-import co.tumipay.payin.application.command.notifymerchant.NotificationSender;
-import co.tumipay.payin.application.command.notifymerchant.PendingNotification;
+import co.tumipay.payin.application.command.notifymerchant.model.PendingNotification;
+import co.tumipay.payin.application.command.notifymerchant.port.NotificationSender;
 import co.tumipay.payin.infrastructure.security.HmacSignature;
 import co.tumipay.payin.infrastructure.security.MerchantSigningSecret;
 import io.netty.channel.ChannelOption;

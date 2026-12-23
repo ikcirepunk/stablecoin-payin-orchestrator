@@ -1,6 +1,6 @@
 package co.tumipay.payin.application.command.custodyevent;
 
-import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox.ClaimedEvent;
+import co.tumipay.payin.application.command.custodyevent.port.CustodyEventInbox.ClaimedEvent;
 import co.tumipay.payin.domain.payin.model.PayinId;
 
 /** {@code payinId} y {@code detail} pueden ser nulos. */

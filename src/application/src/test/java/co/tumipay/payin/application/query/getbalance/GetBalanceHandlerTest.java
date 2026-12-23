@@ -3,7 +3,7 @@ package co.tumipay.payin.application.query.getbalance;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import co.tumipay.payin.application.query.getbalance.BalanceReadRepository.NetworkBalance;
+import co.tumipay.payin.application.query.getbalance.port.BalanceReadRepository.NetworkBalance;
 import co.tumipay.payin.domain.asset.exception.AssetNotFoundException;
 import co.tumipay.payin.domain.asset.model.AssetCode;
 import co.tumipay.payin.domain.merchant.model.MerchantId;

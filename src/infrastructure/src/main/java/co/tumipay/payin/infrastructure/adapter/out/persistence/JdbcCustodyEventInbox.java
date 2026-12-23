@@ -1,6 +1,6 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
-import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox;
+import co.tumipay.payin.application.command.custodyevent.port.CustodyEventInbox;
 import co.tumipay.payin.domain.asset.model.AssetAmount;
 import co.tumipay.payin.domain.asset.model.NetworkCode;
 import co.tumipay.payin.domain.custody.enums.CustodyEventType;

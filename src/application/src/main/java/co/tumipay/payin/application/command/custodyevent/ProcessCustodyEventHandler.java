@@ -1,7 +1,8 @@
 package co.tumipay.payin.application.command.custodyevent;
 
-import co.tumipay.payin.application.command.custodyevent.CustodyEventInbox.ClaimedEvent;
 import co.tumipay.payin.application.command.custodyevent.ProcessedCustodyEvent.Outcome;
+import co.tumipay.payin.application.command.custodyevent.port.CustodyEventInbox;
+import co.tumipay.payin.application.command.custodyevent.port.CustodyEventInbox.ClaimedEvent;
 import co.tumipay.payin.application.shared.BackoffPolicy;
 import co.tumipay.payin.application.shared.CommandHandler;
 import co.tumipay.payin.application.shared.TransactionRunner;

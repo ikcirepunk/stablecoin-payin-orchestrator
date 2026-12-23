@@ -1,7 +1,7 @@
 package co.tumipay.payin.infrastructure.adapter.out.persistence;
 
-import co.tumipay.payin.application.command.createpayin.IdempotencyRecord;
-import co.tumipay.payin.application.command.createpayin.IdempotencyStore;
+import co.tumipay.payin.application.command.createpayin.model.IdempotencyRecord;
+import co.tumipay.payin.application.command.createpayin.port.IdempotencyStore;
 import co.tumipay.payin.domain.merchant.model.MerchantId;
 import co.tumipay.payin.domain.payin.model.PayinId;
 import java.time.ZoneOffset;

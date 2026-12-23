@@ -1,4 +1,4 @@
-package co.tumipay.payin.application.command.createpayin;
+package co.tumipay.payin.application.command.createpayin.service;
 
 import co.tumipay.payin.application.shared.TransactionRunner;
 import co.tumipay.payin.domain.custody.exception.CustodyRejectedException;
@@ -32,7 +32,7 @@ public final class DepositAddressAssigner {
         this.clock = clock;
     }
 
-    void assignIfMissing(PayinId payinId) {
+    public void assignIfMissing(PayinId payinId) {
         PayinOrder order = transactions.inTransaction(() -> load(payinId));
         if (order.status() != PayinStatus.CREATED) {
             return;

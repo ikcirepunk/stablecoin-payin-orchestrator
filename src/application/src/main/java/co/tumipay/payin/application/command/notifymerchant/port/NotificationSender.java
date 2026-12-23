@@ -1,5 +1,6 @@
-package co.tumipay.payin.application.command.notifymerchant;
+package co.tumipay.payin.application.command.notifymerchant.port;
 
+import co.tumipay.payin.application.command.notifymerchant.model.PendingNotification;
 import java.util.Optional;
 
 public interface NotificationSender {

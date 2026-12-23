@@ -1,5 +1,6 @@
-package co.tumipay.payin.application.command.createpayin;
+package co.tumipay.payin.application.command.createpayin.port;
 
+import co.tumipay.payin.application.command.createpayin.model.IdempotencyRecord;
 import co.tumipay.payin.domain.merchant.model.MerchantId;
 import java.util.Optional;
 

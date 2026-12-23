@@ -1,5 +1,6 @@
-package co.tumipay.payin.application.query.getonchaintransaction;
+package co.tumipay.payin.application.query.getonchaintransaction.port;
 
+import co.tumipay.payin.application.query.getonchaintransaction.OnChainTransactionView;
 import co.tumipay.payin.domain.asset.model.NetworkCode;
 import java.util.Optional;
 

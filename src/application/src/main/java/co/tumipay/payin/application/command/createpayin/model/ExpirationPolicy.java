@@ -1,4 +1,4 @@
-package co.tumipay.payin.application.command.createpayin;
+package co.tumipay.payin.application.command.createpayin.model;
 
 import co.tumipay.payin.domain.shared.exception.InvalidValueException;
 import java.time.Duration;
@@ -12,7 +12,7 @@ public record ExpirationPolicy(Duration defaultDuration, Duration maxDuration) {
         }
     }
 
-    Instant expirationFor(Instant createdAt, Integer minutes) {
+    public Instant expirationFor(Instant createdAt, Integer minutes) {
         Duration duration = minutes == null ? defaultDuration : Duration.ofMinutes(minutes);
         if (!duration.isPositive() || duration.compareTo(maxDuration) > 0) {
             throw new InvalidValueException(

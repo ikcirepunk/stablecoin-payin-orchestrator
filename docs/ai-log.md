@@ -140,3 +140,11 @@ Cada entrada separa lo que generó el agente, lo que se corrigió y cómo se val
 **Error del agente:** construyó la página sin advertir que estaba fuera del alcance. Lo detectó al comparar la entrega con el enunciado.
 
 **Validación:** el código quedó igual que antes de la página, y `./gradlew build` pasa sin fallos en Windows y en un contenedor Linux.
+
+## 2026-12-23 · Orden interno de los casos de uso
+
+**Decisión de Erick:** dejar en la raíz de cada caso de uso solo el command, el handler y el resultado, y separar lo demás en carpetas, como en el dominio.
+
+**Generó el agente:** los paquetes `port`, `model`, `service` y `exception`, y una prueba de ArchUnit que mantiene ese orden. No cambia ninguna regla de negocio.
+
+**Validación:** `./gradlew build` sin fallos, en Windows y en un contenedor Linux, y `scripts/demo.sh` de principio a fin.

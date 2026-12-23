@@ -1,5 +1,6 @@
-package co.tumipay.payin.application.command.createpayin;
+package co.tumipay.payin.application.command.createpayin.service;
 
+import co.tumipay.payin.application.command.createpayin.CreatePayinCommand;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -8,12 +9,12 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /** Huella del contenido de la petición. Permite detectar una clave reutilizada sin guardar el cuerpo. */
-final class RequestFingerprint {
+public final class RequestFingerprint {
 
     private RequestFingerprint() {
     }
 
-    static String of(CreatePayinCommand command) {
+    public static String of(CreatePayinCommand command) {
         StringBuilder canonical = new StringBuilder();
         append(canonical, command.merchantOrderId());
         append(canonical, command.expectedAmount());
