@@ -14,8 +14,6 @@ docker compose up -d --build --wait
 scripts/demo.sh
 ```
 
-Para verlo en vivo, abre **http://localhost:8080/demo**: el saldo del comercio en grande y, debajo, cada movimiento al instante, con WebFlux y SSE. **Iniciar** envía pagos automáticos y **Enviar** manda uno con el monto y el caso que elijas: normal, incompleto, repetido, cancelado por la red o falsificado. Todo pasa por los endpoints reales. Solo existe en el perfil `local`.
-
 [demo.sh](scripts/demo.sh) recorre el servicio con `curl`: crea una orden, la paga, repite un evento, comprueba que se acreditó una sola vez, simula un reorg y muestra el saldo antes y después.
 
 Para desarrollar, con JDK 21:

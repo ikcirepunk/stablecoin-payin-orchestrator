@@ -67,12 +67,6 @@ class ArchitectureTest {
     }
 
     @Test
-    void nothingDependsOnTheDemo() {
-        noClasses().that().resideOutsideOfPackage("..infrastructure.demo..")
-                .should().dependOnClassesThat().resideInAPackage("..infrastructure.demo..").check(CODE);
-    }
-
-    @Test
     void noFloatingPointAnywhere() {
         for (Class<?> type : new Class<?>[] {double.class, float.class, Double.class, Float.class}) {
             noFields().should().haveRawType(type).check(CODE);
